@@ -214,7 +214,7 @@ textarea { min-height: 110px; resize: vertical; }
 <main class="container">
   <div id="globalMsg" class="status-box hidden"></div>
 
-  <!-- 1) شاشة الدخول الموحدة (الطالب بالكود فقط — أو المدير / المساعد بكلمة السر مباشرة بدون اختيار صفة) -->
+  <!-- 1) شاشة الدخول الموحدة -->
   <section id="authView" class="panel" style="max-width:500px; margin:26px auto;">
     <div class="hero-card">
       <img id="heroTeacherImg" class="hero-photo" alt="مستر محمد علي عثمان" src="">
@@ -237,7 +237,7 @@ textarea { min-height: 110px; resize: vertical; }
     </div>
   </section>
 
-  <!-- 1.5) بوابة دخول بكلمة السر فقط (بدون إيميل وبدون اختيار صفة) -->
+  <!-- 1.5) بوابة دخول بكلمة السر فقط -->
   <section id="staffAuthView" class="panel hidden" style="max-width:500px; margin:26px auto;">
     <div class="panel-header">
       <h3>🔐 دخول الإدارة / المساعد بكلمة السر</h3>
@@ -255,7 +255,7 @@ textarea { min-height: 110px; resize: vertical; }
     <button type="button" class="btn-full btn-success" id="staffSecretLoginBtn">دخول مباشر</button>
 
     <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); font-size:12px; color:var(--muted); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-      <span>كلمة سر المدير الافتراضية: <strong>HIKAYA-ADMIN</strong></span>
+      <span>كلمة سر المدير الافتراضية: <strong>122006moh</strong></span>
       <button type="button" class="btn-secondary" style="padding:4px 10px; font-size:12px;" id="openFirebaseSetupFromAuthBtn">⚙️ إعدادات Firebase</button>
     </div>
   </section>
@@ -593,7 +593,7 @@ textarea { min-height: 110px; resize: vertical; }
         <div class="form-grid" style="align-items:end;">
           <div class="field">
             <label>كلمة سر المدير الجديدة</label>
-            <input type="text" id="newAdminPasswordInput" placeholder="مثال: HIKAYA-2026">
+            <input type="text" id="newAdminPasswordInput" placeholder="مثال: 122006moh">
           </div>
           <div class="field">
             <button type="button" class="btn-success" id="saveAdminPasswordBtn">💾 حفظ كلمة سر المدير</button>
@@ -676,7 +676,7 @@ service cloud.firestore {
 const STORAGE_KEY = "aldarasat_hikaya_platform_v7";
 const PHOTO_KEY = "aldarasat_teacher_photo_v1";
 const FIREBASE_CFG_KEY = "aldarasat_firebase_config_v1";
-const DEFAULT_ADMIN_PASS = "HIKAYA-ADMIN";
+const DEFAULT_ADMIN_PASS = "122006moh";
 const $ = (id) => document.getElementById(id);
 const currentMonthStr = () => new Date().toISOString().slice(0, 7);
 const todayStr = () => new Date().toISOString().slice(0, 10);
@@ -732,14 +732,15 @@ function defaultState() {
 }
 
 let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultState();
-if (!state.adminPassword) state.adminPassword = DEFAULT_ADMIN_PASS;
+state.adminPassword = DEFAULT_ADMIN_PASS;
 if (!state.pdfs) state.pdfs = [];
 if (!state.assistants) state.assistants = [{ id: "ast1", name: "السكرتير المساعد", pin: "5555" }];
+localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 
 let activeStudentId = null;
 let html5QrScanner = null;
 let currentStudentObj = null;
-let currentStaffRole = null; // 'admin' | 'assistant'
+let currentStaffRole = null;
 let currentAssistantObj = null;
 let lastReportData = null;
 let batchQueueItems = [];
