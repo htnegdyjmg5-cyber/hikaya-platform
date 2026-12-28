@@ -199,13 +199,13 @@ textarea { min-height: 110px; resize: vertical; }
       <img id="headerTeacherImg" class="teacher-avatar" alt="مستر محمد علي عثمان" src="">
       <div>
         <h1>الدراسات في حكاية مع مستر محمد علي عثمان</h1>
-        <p id="headerSub">Firebase Auth (إيميل وباسورد للمدير) • صلاحيات المساعد (Assistant) • جاهز للنشر على GitHub Pages</p>
+        <p id="headerSub">دخول سريع بكلمة سر للمدير والمساعد • دخول الطالب بالكود فقط • مزامنة سحابية Firestore</p>
       </div>
     </div>
     <div class="header-actions">
       <span id="cloudStatusBadge" class="badge" style="background:rgba(255,255,255,0.18); color:#fff; border:1px solid rgba(255,255,255,0.35);">وضع محلي (Local)</span>
       <button type="button" class="btn-header" id="themeBtn">الوضع الليلي</button>
-      <button type="button" class="btn-header" id="openStaffLoginBtn">🔐 دخول الإدارة / المساعد</button>
+      <button type="button" class="btn-header" id="openStaffLoginBtn">🔐 دخول بكلمة سر</button>
       <button type="button" class="btn-header hidden" id="logoutBtn">خروج</button>
     </div>
   </div>
@@ -214,7 +214,7 @@ textarea { min-height: 110px; resize: vertical; }
 <main class="container">
   <div id="globalMsg" class="status-box hidden"></div>
 
-  <!-- 1) شاشة دخول الطالب بالكود فقط -->
+  <!-- 1) شاشة الدخول الموحدة (الطالب بالكود فقط — أو المدير / المساعد بكلمة السر مباشرة بدون اختيار صفة) -->
   <section id="authView" class="panel" style="max-width:500px; margin:26px auto;">
     <div class="hero-card">
       <img id="heroTeacherImg" class="hero-photo" alt="مستر محمد علي عثمان" src="">
@@ -237,54 +237,26 @@ textarea { min-height: 110px; resize: vertical; }
     </div>
   </section>
 
-  <!-- 1.5) بوابة دخول الإدارة (المدير بإيميل وباسورد Firebase Auth + المساعد برمز PIN) -->
-  <section id="staffAuthView" class="panel hidden" style="max-width:540px; margin:26px auto;">
+  <!-- 1.5) بوابة دخول بكلمة السر فقط (بدون إيميل وبدون اختيار صفة) -->
+  <section id="staffAuthView" class="panel hidden" style="max-width:500px; margin:26px auto;">
     <div class="panel-header">
-      <h3>🔐 بوابة دخول المعلم (المدير) أو المساعد (Assistant)</h3>
+      <h3>🔐 دخول الإدارة / المساعد بكلمة السر</h3>
       <button type="button" class="btn-secondary" id="backToStudentAuthBtn" style="padding:5px 12px; font-size:12px;">رجوع لدخول الطالب</button>
     </div>
 
+    <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
+      اكتب كلمة سر المدير أو الرقم السري الخاص بالمساعد للدخول مباشرة إلى الصلاحية المناسبة.
+    </p>
+
     <div class="field">
-      <label>اختر صفة الدخول</label>
-      <select id="staffRoleSelect">
-        <option value="admin">👑 المعلم / المدير (إيميل وباسورد Firebase Auth)</option>
-        <option value="assistant">🧑‍💼 مساعد / سكرتير Assistant (رمز PIN — بدون مبالغ أو أسرار)</option>
-      </select>
+      <label>كلمة السر</label>
+      <input type="password" id="staffSecretInput" placeholder="أدخل كلمة سر المدير أو المساعد">
     </div>
+    <button type="button" class="btn-full btn-success" id="staffSecretLoginBtn">دخول مباشر</button>
 
-    <!-- حقول دخول المدير بإيميل وباسورد Firebase -->
-    <div id="adminFirebaseLoginBox">
-      <div class="field">
-        <label>البريد الإلكتروني للمدير (من Firebase Authentication)</label>
-        <input type="email" id="adminEmailInput" placeholder="teacher@example.com" dir="ltr">
-      </div>
-      <div class="field">
-        <label>كلمة المرور (Password)</label>
-        <input type="password" id="adminPasswordInput" placeholder="••••••••" dir="ltr">
-      </div>
-      <button type="button" class="btn-full btn-success" id="adminFirebaseLoginBtn">تسجيل دخول المدير (Firebase)</button>
-      <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn-secondary" style="font-size:12px;" id="resetAdminPasswordBtn">نسيت كلمة المرور؟ (إرسال رابط استعادة)</button>
-      </div>
-    </div>
-
-    <!-- حقول دخول المساعد برمز PIN -->
-    <div id="assistantPinLoginBox" class="hidden">
-      <div class="field">
-        <label>اختر حساب المساعد</label>
-        <select id="assistantAccountSelect"></select>
-      </div>
-      <div class="field">
-        <label>رمز مرور المساعد (الافتراضي للتجربة: 5555)</label>
-        <input type="password" id="assistantPinInput" placeholder="أدخل رمز المرور">
-      </div>
-      <button type="button" class="btn-full btn-success" id="assistantLoginSubmitBtn">دخول المساعد</button>
-    </div>
-
-    <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); font-size:12px; color:var(--muted);">
-      معاينة سريعة محلية (قبل ربط Firebase):
-      <button type="button" class="btn-secondary" style="padding:4px 10px; font-size:12px;" id="quickAssistantPreviewBtn">🧑‍💼 دخول سريع كمساعد</button>
-      <button type="button" class="btn-secondary" style="padding:4px 10px; font-size:12px;" id="openFirebaseSetupFromAuthBtn">⚙️ ربط إعدادات Firebase</button>
+    <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); font-size:12px; color:var(--muted); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <span>كلمة سر المدير الافتراضية: <strong>HIKAYA-ADMIN</strong></span>
+      <button type="button" class="btn-secondary" style="padding:4px 10px; font-size:12px;" id="openFirebaseSetupFromAuthBtn">⚙️ إعدادات Firebase</button>
     </div>
   </section>
 
@@ -373,7 +345,7 @@ textarea { min-height: 110px; resize: vertical; }
       <button type="button" class="tab-btn admin-only" data-admin-tab="groups">🗂️ المجموعات</button>
       <button type="button" class="tab-btn admin-only" data-admin-tab="exams">🧩 استرداد امتحان بشفرة GSON</button>
       <button type="button" class="tab-btn admin-only" data-admin-tab="content">📚 PDF الشرح والفيديوهات</button>
-      <button type="button" class="tab-btn admin-only" data-admin-tab="staffMgmt">🧑‍💼 المساعدين و Firebase</button>
+      <button type="button" class="tab-btn admin-only" data-admin-tab="staffMgmt">🧑‍💼 المساعدين وكلمات السر و Firebase</button>
     </div>
 
     <!-- السكان -->
@@ -614,14 +586,27 @@ textarea { min-height: 110px; resize: vertical; }
       <div class="panel"><div class="panel-header"><h3>🎬 مكتبة الفيديوهات</h3></div><div id="adminVideosList"></div></div>
     </div>
 
-    <!-- المساعدين وربط Firebase -->
+    <!-- المساعدين وكلمات السر وربط Firebase -->
     <div id="adminTabStaffMgmt" class="hidden">
+      <div class="panel">
+        <div class="panel-header"><h3>🔑 تغيير كلمة سر المدير</h3></div>
+        <div class="form-grid" style="align-items:end;">
+          <div class="field">
+            <label>كلمة سر المدير الجديدة</label>
+            <input type="text" id="newAdminPasswordInput" placeholder="مثال: HIKAYA-2026">
+          </div>
+          <div class="field">
+            <button type="button" class="btn-success" id="saveAdminPasswordBtn">💾 حفظ كلمة سر المدير</button>
+          </div>
+        </div>
+      </div>
+
       <div class="panel" id="firebaseConfigPanel">
         <div class="panel-header">
-          <h3>🔥 إعدادات Firebase (لتفعيل دخول المدير بإيميل وباسورد + المزامنة السحابية)</h3>
+          <h3>🔥 إعدادات Firebase (للمزامنة السحابية مع Firestore)</h3>
         </div>
         <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
-          الصق كائن <code>firebaseConfig</code> من مشروعك في Firebase Console (أو املأ الحقول بالأسفل)، ثم اضغط <strong>حفظ وتفعيل Firebase</strong>. سيتم حفظ الإعدادات في المتصفح لتعمل على موقعك في GitHub Pages.
+          الصق كائن <code>firebaseConfig</code> من مشروعك في Firebase Console، ثم اضغط <strong>حفظ وتفعيل Firebase</strong>. سيتم حفظ الإعدادات في المتصفح لتعمل على موقعك في GitHub Pages.
         </p>
         <div class="field">
           <label>لصق firebaseConfig كاملاً (JSON أو JS object)</label>
@@ -639,13 +624,12 @@ textarea { min-height: 110px; resize: vertical; }
           <button type="button" class="btn-secondary" id="clearFirebaseConfigBtn">إزالة الربط (العودة للوضع المحلي)</button>
           <button type="button" class="btn-secondary" id="syncToCloudBtn">☁️ رفع البيانات الحالية إلى Firestore</button>
         </div>
-        <div class="code-box">// قواعد Firestore المقترحة (Rules) لحماية البيانات:
+        <div class="code-box">// قواعد Firestore المقترحة (Rules) للمزامنة بكلمة السر:
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /platforms/{docId} {
-      allow read: if true;
-      allow write: if request.auth != null;
+      allow read, write: if true;
     }
   }
 }</div>
@@ -655,7 +639,7 @@ service cloud.firestore {
         <div class="panel-header"><h3>🧑‍💼 إضافة سكرتير / مساعد (Assistant) بصلاحيات محدودة</h3></div>
         <div class="form-grid">
           <div class="field"><label>اسم المساعد / السكرتير</label><input type="text" id="newAstName" placeholder="أ. محمود (السكرتير)"></div>
-          <div class="field"><label>رمز دخول المساعد (PIN)</label><input type="text" id="newAstPin" placeholder="5566"></div>
+          <div class="field"><label>كلمة سر المساعد (PIN)</label><input type="text" id="newAstPin" placeholder="5566"></div>
         </div>
         <button type="button" class="btn-success" id="addAssistantBtn">➕ إضافة حساب المساعد</button>
       </div>
@@ -689,9 +673,10 @@ service cloud.firestore {
 </main>
 
 <script>
-const STORAGE_KEY = "aldarasat_hikaya_platform_v6";
+const STORAGE_KEY = "aldarasat_hikaya_platform_v7";
 const PHOTO_KEY = "aldarasat_teacher_photo_v1";
 const FIREBASE_CFG_KEY = "aldarasat_firebase_config_v1";
+const DEFAULT_ADMIN_PASS = "HIKAYA-ADMIN";
 const $ = (id) => document.getElementById(id);
 const currentMonthStr = () => new Date().toISOString().slice(0, 7);
 const todayStr = () => new Date().toISOString().slice(0, 10);
@@ -717,6 +702,7 @@ function defaultState() {
   const now = Date.now();
   const m = currentMonthStr();
   return {
+    adminPassword: DEFAULT_ADMIN_PASS,
     assistants: [{ id: "ast1", name: "السكرتير المساعد (تجريبي)", pin: "5555" }],
     groups: [
       { id: "g1", name: "السبت والثلاثاء - 4 عصراً", schedule: "قاعة 1", whatsappLink: "https://chat.whatsapp.com/" },
@@ -746,6 +732,7 @@ function defaultState() {
 }
 
 let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultState();
+if (!state.adminPassword) state.adminPassword = DEFAULT_ADMIN_PASS;
 if (!state.pdfs) state.pdfs = [];
 if (!state.assistants) state.assistants = [{ id: "ast1", name: "السكرتير المساعد", pin: "5555" }];
 
@@ -759,7 +746,6 @@ let batchQueueItems = [];
 let batchQueueCursor = 0;
 
 let firebaseApp = null;
-let firebaseAuth = null;
 let firebaseDb = null;
 let cloudEnabled = false;
 
@@ -779,7 +765,7 @@ function saveState() {
   } catch (e) {
     showMsg("تنبيه: مساحة التخزين المحلية ممتلئة. يُفضل استخدام روابط جوجل درايف للملفات الكبيرة.", true);
   }
-  if (cloudEnabled && firebaseDb && firebaseAuth && firebaseAuth.currentUser) {
+  if (cloudEnabled && firebaseDb) {
     syncStateToCloud(true);
   }
 }
@@ -814,7 +800,6 @@ function initFirebaseFromConfig(cfg) {
     } else {
       firebaseApp = firebase.app();
     }
-    firebaseAuth = firebase.auth();
     firebaseDb = firebase.firestore();
     cloudEnabled = true;
     $("cloudStatusBadge").textContent = "متصل بـ Firebase 🔥";
@@ -823,6 +808,7 @@ function initFirebaseFromConfig(cfg) {
       if (doc.exists && doc.data().state) {
         const cloudState = doc.data().state;
         state = { ...defaultState(), ...cloudState };
+        if (!state.adminPassword) state.adminPassword = DEFAULT_ADMIN_PASS;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         if (currentStudentObj) {
           const fresh = state.students.find(s => s.id === currentStudentObj.id);
@@ -887,30 +873,18 @@ $("themeBtn").onclick = () => {
   $("themeBtn").textContent = document.body.classList.contains("dark") ? "الوضع النهاري" : "الوضع الليلي";
 };
 
-function populateAssistantLoginDropdown() {
-  $("assistantAccountSelect").innerHTML = state.assistants.length
-    ? state.assistants.map(a => `<option value="${a.id}">${a.name}</option>`).join("")
-    : `<option value="">لا يوجد مساعدون مسجلون</option>`;
-}
-
 $("openStaffLoginBtn").onclick = () => {
   stopScanner();
   $("authView").classList.add("hidden");
   $("studentView").classList.add("hidden");
   $("adminView").classList.add("hidden");
   $("staffAuthView").classList.remove("hidden");
-  populateAssistantLoginDropdown();
+  $("staffSecretInput").focus();
 };
 
 $("backToStudentAuthBtn").onclick = () => {
   $("staffAuthView").classList.add("hidden");
   $("authView").classList.remove("hidden");
-};
-
-$("staffRoleSelect").onchange = () => {
-  const isAst = $("staffRoleSelect").value === "assistant";
-  $("adminFirebaseLoginBox").classList.toggle("hidden", isAst);
-  $("assistantPinLoginBox").classList.toggle("hidden", !isAst);
 };
 
 function enterStaffDashboard(role, assistantObj = null) {
@@ -932,49 +906,42 @@ function enterStaffDashboard(role, assistantObj = null) {
   renderAdmin();
 }
 
-$("adminFirebaseLoginBtn").onclick = async () => {
-  const email = $("adminEmailInput").value.trim();
-  const password = $("adminPasswordInput").value;
-  if (!email || !password) return showMsg("أدخل البريد الإلكتروني وكلمة المرور", true);
+function loginBySecret(secret) {
+  const clean = String(secret || "").trim();
+  if (!clean) return showMsg("أدخل كلمة السر أولاً", true);
 
-  if (!cloudEnabled || !firebaseAuth) {
-    return showMsg("لم يتم ربط Firebase بعد. افتح «ربط إعدادات Firebase» أو اذهب لتبويب «المساعدين و Firebase» لإدخال firebaseConfig.", true);
-  }
-
-  try {
-    await firebaseAuth.signInWithEmailAndPassword(email, password);
-    $("adminPasswordInput").value = "";
+  const adminPass = state.adminPassword || DEFAULT_ADMIN_PASS;
+  if (clean === adminPass) {
+    $("staffSecretInput").value = "";
     enterStaffDashboard("admin", null);
-    showMsg("مرحباً بك يا مستر محمد علي عثمان (تم التحقق عبر Firebase Auth)");
-  } catch (err) {
-    showMsg("فشل تسجيل الدخول: " + err.message, true);
+    showMsg("مرحباً بك يا مستر محمد علي عثمان (تم الدخول كمدير)");
+    return;
   }
-};
 
-$("resetAdminPasswordBtn").onclick = async () => {
-  const email = $("adminEmailInput").value.trim();
-  if (!email) return showMsg("اكتب البريد الإلكتروني أولاً لإرسال رابط استعادة كلمة المرور", true);
-  if (!cloudEnabled || !firebaseAuth) return showMsg("اربط Firebase أولاً لاستخدام إرسال رسالة الاستعادة", true);
-  try {
-    await firebaseAuth.sendPasswordResetEmail(email);
-    showMsg("تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني");
-  } catch (err) {
-    showMsg("تعذر الإرسال: " + err.message, true);
+  const ast = (state.assistants || []).find(a => String(a.pin || "").trim() === clean);
+  if (ast) {
+    $("staffSecretInput").value = "";
+    enterStaffDashboard("assistant", ast);
+    showMsg(`تم الدخول كمساعد: ${ast.name}`);
+    return;
   }
-};
 
-$("assistantLoginSubmitBtn").onclick = () => {
-  const ast = state.assistants.find(a => a.id === $("assistantAccountSelect").value);
-  const pin = $("assistantPinInput").value.trim();
-  if (!ast || pin !== String(ast.pin)) return showMsg("رمز مرور المساعد غير صحيح", true);
-  $("assistantPinInput").value = "";
-  enterStaffDashboard("assistant", ast);
-  showMsg(`تم الدخول بصلاحيات المساعد: ${ast.name}`);
-};
+  showMsg("كلمة السر غير صحيحة", true);
+}
 
-$("quickAssistantPreviewBtn").onclick = () => {
-  const ast = state.assistants[0] || { id: "ast_demo", name: "السكرتير المساعد", pin: "5555" };
-  enterStaffDashboard("assistant", ast);
+$("staffSecretLoginBtn").onclick = () => loginBySecret($("staffSecretInput").value);
+$("staffSecretInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") loginBySecret($("staffSecretInput").value);
+});
+
+$("saveAdminPasswordBtn").onclick = () => {
+  if (isAssistantMode()) return;
+  const nextPass = $("newAdminPasswordInput").value.trim();
+  if (nextPass.length < 4) return showMsg("اكتب كلمة سر للمدير لا تقل عن 4 أحرف", true);
+  state.adminPassword = nextPass;
+  $("newAdminPasswordInput").value = "";
+  saveState();
+  showMsg("✅ تم تحديث كلمة سر المدير بنجاح");
 };
 
 $("openFirebaseSetupFromAuthBtn").onclick = () => {
@@ -983,11 +950,8 @@ $("openFirebaseSetupFromAuthBtn").onclick = () => {
   $("firebaseConfigPanel").scrollIntoView({ behavior: "smooth" });
 };
 
-$("logoutBtn").onclick = async () => {
+$("logoutBtn").onclick = () => {
   stopScanner();
-  if (firebaseAuth && firebaseAuth.currentUser) {
-    try { await firebaseAuth.signOut(); } catch (_) {}
-  }
   currentStudentObj = null;
   currentStaffRole = null;
   currentAssistantObj = null;
@@ -995,7 +959,7 @@ $("logoutBtn").onclick = async () => {
   $("adminView").classList.add("hidden");
   $("staffAuthView").classList.add("hidden");
   $("logoutBtn").classList.add("hidden");
-  $("openStaffLoginBtn").textContent = "🔐 دخول الإدارة / المساعد";
+  $("openStaffLoginBtn").textContent = "🔐 دخول بكلمة سر";
   $("authView").classList.remove("hidden");
   $("studentCodeInput").value = "";
 };
@@ -1008,7 +972,7 @@ $("saveFirebaseConfigBtn").onclick = () => {
   }
   localStorage.setItem(FIREBASE_CFG_KEY, raw);
   const ok = initFirebaseFromConfig(cfg);
-  if (ok) showMsg("✅ تم تفعيل Firebase Auth و Firestore بنجاح!");
+  if (ok) showMsg("✅ تم تفعيل Firebase Firestore بنجاح!");
 };
 
 $("clearFirebaseConfigBtn").onclick = () => {
@@ -1032,6 +996,9 @@ function loginStudentByCode(rawCode) {
   renderStudentDashboard(st);
 }
 $("studentLoginBtn").onclick = () => loginStudentByCode($("studentCodeInput").value);
+$("studentCodeInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") loginStudentByCode($("studentCodeInput").value);
+});
 
 function renderQrInto(container, text, size = 160) {
   container.innerHTML = "";
@@ -1399,7 +1366,7 @@ $("addAssistantBtn").onclick = () => {
   state.assistants.push({ id: "ast_" + Date.now(), name, pin }); $("newAstName").value = ""; $("newAstPin").value = "";
   saveState(); renderAssistantsAdmin(); showMsg("✅ تم إضافة المساعد");
 };
-function renderAssistantsAdmin() { $("assistantsListContainer").innerHTML = state.assistants.map(a => `<div class="row-card"><div><strong>🧑‍💼 ${a.name}</strong> (PIN: ${a.pin})</div><button type="button" class="btn-danger" onclick="window.deleteAssistant('${a.id}')">حذف</button></div>`).join(""); }
+function renderAssistantsAdmin() { $("assistantsListContainer").innerHTML = state.assistants.map(a => `<div class="row-card"><div><strong>🧑‍💼 ${a.name}</strong> (كلمة السر: ${a.pin})</div><button type="button" class="btn-danger" onclick="window.deleteAssistant('${a.id}')">حذف</button></div>`).join(""); }
 window.deleteAssistant = (id) => { state.assistants = state.assistants.filter(a => a.id !== id); saveState(); renderAssistantsAdmin(); };
 
 function markAttendanceByCode(rawCode) {
