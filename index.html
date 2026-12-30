@@ -245,7 +245,6 @@ textarea { min-height: 110px; resize: vertical; }
       أكواد تجريبية للمعاينة:
       <button type="button" class="btn-secondary" style="padding:4px 10px; font-size:12px;" onclick="window.quickCode('HKA-101')">طالب HKA-101</button>
       <button type="button" class="btn-secondary" style="padding:4px 10px; font-size:12px;" onclick="window.quickCode('5555')">مساعد 5555</button>
-      <button type="button" class="btn-secondary" style="padding:4px 10px; font-size:12px;" onclick="window.quickCode('ADMIN-HKA')">مدير ADMIN-HKA</button>
     </div>
   </section>
 
@@ -587,7 +586,7 @@ textarea { min-height: 110px; resize: vertical; }
         <div class="panel-header"><h3>👑 تغيير كود / كلمة سر دخول المدير</h3></div>
         <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">هذا الكود هو ما تكتبه في شاشة الدخول الوحيدة للدخول مباشرة إلى وضع المدير.</p>
         <div class="form-grid" style="align-items:end;">
-          <div class="field"><label>كود المدير الجديد</label><input type="text" id="adminCodeSettingInput" placeholder="مثال: ADMIN-HKA"></div>
+          <div class="field"><label>كود المدير الجديد</label><input type="password" id="adminCodeSettingInput" placeholder="اكتب كود المدير الجديد"></div>
           <div class="field"><button type="button" class="btn-success" id="saveAdminCodeBtn">💾 حفظ كود المدير</button></div>
         </div>
       </div>
@@ -687,7 +686,7 @@ function defaultState() {
   const now = Date.now();
   const m = currentMonthStr();
   return {
-    adminCode: "ADMIN-HKA",
+    adminCode: "122006moh",
     assistants: [{ id: "ast1", name: "السكرتير المساعد (تجريبي)", pin: "5555" }],
     groups: [
       { id: "g4_1", name: "السبت والثلاثاء - 4 عصراً", grade: "رابعة ابتدائي", whatsappLink: "" },
@@ -722,7 +721,7 @@ function defaultState() {
 }
 
 let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultState();
-if (!state.adminCode) state.adminCode = "ADMIN-HKA";
+if (!state.adminCode || state.adminCode === "ADMIN-HKA") state.adminCode = "122006moh";
 if (!state.pdfs) state.pdfs = [];
 if (!state.assistants) state.assistants = [{ id: "ast1", name: "السكرتير المساعد", pin: "5555" }];
 state.groups = (state.groups || []).map(g => ({ ...g, grade: g.grade || GRADES[0] }));
