@@ -11,6 +11,7 @@
 
 <!-- مكتبات QR Code (توليد + قراءة بالكاميرا) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
 <!-- Firebase SDK (اختياري للمزامنة السحابية فقط) -->
@@ -273,8 +274,8 @@ textarea { min-height: 110px; resize: vertical; }
         <div class="qr-box">
           <div id="studentQrContainer"></div>
           <strong id="stCodeText" style="font-size:14px;">الكود: -</strong>
-          <button type="button" class="btn-secondary" id="downloadQrBtn" style="padding:6px 12px; font-size:12px;">⬇️ تحميل QR</button>
-          <span style="font-size:12px; color:#64748b;">اعرض هذا الباركود للمعلم أو المساعد عند دخول الدرس</span>
+          <button type="button" class="btn-secondary" id="downloadQrBtn" style="padding:6px 12px; font-size:12px;">⬇️ تحميل الباركود</button>
+          <span style="font-size:12px; color:#64748b;">اطبع هذا الباركود المستطيل وألصقه على المذكرة الخاصة بك أو اعرضه عند دخول الدرس</span>
         </div>
       </div>
     </div>
@@ -966,8 +967,31 @@ $("syncToCloudBtn").onclick = () => syncStateToCloud(false);
 
 function renderQrInto(container, text, size = 160) {
   container.innerHTML = "";
-  if (window.QRCode) new QRCode(container, { text, width: size, height: size });
-  else container.textContent = text;
+  const val = String(text || "").trim();
+  if (!val) return;
+  if (window.JsBarcode) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "student-barcode-svg");
+    svg.style.maxWidth = "100%";
+    svg.style.height = "auto";
+    container.appendChild(svg);
+    try {
+      JsBarcode(svg, val, {
+        format: "CODE128",
+        lineColor: "#0f172a",
+        background: "#ffffff",
+        width: size >= 165 ? 2.1 : 1.9,
+        height: 58,
+        displayValue: true,
+        fontSize: 13,
+        font: "Cairo, Arial, sans-serif",
+        margin: 8
+      });
+      return;
+    } catch (e) {}
+  }
+  if (window.QRCode) new QRCode(container, { text: val, width: size, height: size });
+  else container.textContent = val;
 }
 function toEmbedVideoUrl(url) {
   const clean = (url || "").trim();
@@ -1048,11 +1072,35 @@ window.submitCodeExam = (examId, idx) => {
 
 $("downloadQrBtn").onclick = () => {
   if (!currentStudentObj) return;
+  const svg = $("studentQrContainer").querySelector("svg");
+  if (svg) {
+    const serializer = new XMLSerializer();
+    const svgStr = serializer.serializeToString(svg);
+    const svgBlob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(svgBlob);
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = svg.viewBox.baseVal.width || svg.clientWidth || 320;
+      canvas.height = svg.viewBox.baseVal.height || svg.clientHeight || 110;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      const a = document.createElement("a");
+      a.href = canvas.toDataURL("image/png");
+      a.download = `BARCODE-${currentStudentObj.code}.png`;
+      a.click();
+    };
+    img.src = url;
+    return;
+  }
   const img = $("studentQrContainer").querySelector("img");
   const canvas = $("studentQrContainer").querySelector("canvas");
   const dataUrl = img ? img.src : (canvas ? canvas.toDataURL("image/png") : null);
   if (!dataUrl) return;
-  const a = document.createElement("a"); a.href = dataUrl; a.download = `QR-${currentStudentObj.code}.png`; a.click();
+  const a = document.createElement("a"); a.href = dataUrl; a.download = `BARCODE-${currentStudentObj.code}.png`; a.click();
 };
 
 function openPrintCardForStudent(st) {
@@ -1332,10 +1380,28 @@ function renderStudents() {
   $("studentsCountSpan").textContent = list.length;
   $("studentsListContainer").innerHTML = list.length ? list.map(s => {
     const grp = state.groups.find(g => g.id === s.groupId);
-    return `<div class="row-card"><div><strong>${s.name}</strong> <span class="badge">${s.code}</span> <span class="badge ${s.feeStatus === 'مدفوع ✅' ? 'badge-ok' : 'badge-warn'}">${s.feeStatus || 'متبقي ⏳'}</span><div style="font-size:12px;color:var(--muted);">${groupLabel(grp)}</div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-secondary" onclick="window.printStudentById('${s.id}')">🖨️ كارت</button><button type="button" onclick="window.openStudentDetail('${s.id}')">ملف المتابعة</button></div></div>`;
+    return `<div class="row-card"><div><strong>${s.name}</strong> <span class="badge">${s.code}</span> <span class="badge ${s.feeStatus === 'مدفوع ✅' ? 'badge-ok' : 'badge-warn'}">${s.feeStatus || 'متبقي ⏳'}</span><div style="font-size:12px;color:var(--muted);">${groupLabel(grp)}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn-secondary" onclick="window.printStudentById('${s.id}')">🖨️ كارت</button><button type="button" onclick="window.openStudentDetail('${s.id}')">ملف المتابعة</button>${isAssistantMode() ? "" : `<button type="button" class="btn-danger" onclick="window.deleteStudent('${s.id}')">حذف</button>`}</div></div>`;
   }).join("") : `<div class="empty-msg">لا يوجد طلاب مطابقون للبحث أو الصف المختار.</div>`;
 }
 window.printStudentById = (id) => { const s = state.students.find(x => x.id === id); if (s) openPrintCardForStudent(s); };
+window.deleteStudent = (id) => {
+  if (isAssistantMode()) return showMsg("حذف الطالب متاح للمدير فقط", true);
+  const st = state.students.find(s => s.id === id);
+  if (!st) return;
+  if (!confirm(`هل أنت متأكد من حذف الطالب «${st.name}» (${st.code}) وكل سجلاته نهائياً؟`)) return;
+  state.students = state.students.filter(s => s.id !== id);
+  state.attendance = state.attendance.filter(a => a.studentId !== id);
+  state.payments = state.payments.filter(p => p.studentId !== id);
+  state.exams = state.exams.filter(e => e.studentId !== id);
+  if (activeStudentId === id) {
+    activeStudentId = null;
+    $("studentDetailPanel").classList.add("hidden");
+  }
+  saveState();
+  renderStudents();
+  generateDailyGeneralReport();
+  showMsg(`✅ تم حذف الطالب «${st.name}» بنجاح`);
+};
 window.openStudentDetail = (id) => {
   activeStudentId = id; const st = state.students.find(s => s.id === id); if (!st) return;
   const hideFin = isAssistantMode();
