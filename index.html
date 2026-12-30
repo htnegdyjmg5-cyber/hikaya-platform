@@ -13,9 +13,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
-<!-- Firebase SDK (Compat لسهولة الاستخدام في ملف واحد بدون Bundler) -->
+<!-- Firebase SDK (اختياري للمزامنة السحابية فقط) -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 <style>
@@ -145,9 +144,19 @@ textarea { min-height: 110px; resize: vertical; }
   padding: 12px 16px; border-radius: 14px; margin-bottom: 16px; font-size: 13px; font-weight: 700;
 }
 
+.grade-section-card {
+  background: var(--surface-alt); border: 1.5px solid var(--border);
+  border-radius: 14px; padding: 14px; margin-bottom: 14px;
+}
+.grade-section-title {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px dashed var(--border);
+  color: var(--heading); font-weight: 800; font-size: 15px;
+}
+
 .qr-box { display: inline-flex; flex-direction: column; align-items: center; gap: 10px; background: #fff; padding: 18px; border-radius: 16px; border: 2px dashed var(--primary); color: #0f172a; }
 #qrReader { width: 100%; max-width: 380px; margin: 12px auto; border-radius: 14px; overflow: hidden; }
-.empty-msg { text-align: center; color: var(--muted); padding: 24px 10px; font-size: 13.5px; }
+.empty-msg { text-align: center; color: var(--muted); padding: 20px 10px; font-size: 13.5px; }
 .hidden { display: none !important; }
 
 .code-box {
@@ -199,13 +208,12 @@ textarea { min-height: 110px; resize: vertical; }
       <img id="headerTeacherImg" class="teacher-avatar" alt="مستر محمد علي عثمان" src="">
       <div>
         <h1>الدراسات في حكاية مع مستر محمد علي عثمان</h1>
-        <p id="headerSub">دخول سريع بكلمة سر للمدير والمساعد • دخول الطالب بالكود فقط • مزامنة سحابية Firestore</p>
+        <p id="headerSub">دخول موحد بالكود (مدير • مساعد • طالب) • من رابعة ابتدائي إلى أولى ثانوي</p>
       </div>
     </div>
     <div class="header-actions">
       <span id="cloudStatusBadge" class="badge" style="background:rgba(255,255,255,0.18); color:#fff; border:1px solid rgba(255,255,255,0.35);">وضع محلي (Local)</span>
       <button type="button" class="btn-header" id="themeBtn">الوضع الليلي</button>
-      <button type="button" class="btn-header" id="openStaffLoginBtn">🔐 دخول بكلمة سر</button>
       <button type="button" class="btn-header hidden" id="logoutBtn">خروج</button>
     </div>
   </div>
@@ -214,49 +222,30 @@ textarea { min-height: 110px; resize: vertical; }
 <main class="container">
   <div id="globalMsg" class="status-box hidden"></div>
 
-  <!-- 1) شاشة الدخول الموحدة -->
+  <!-- 1) واجهة دخول واحدة بخانة كود واحدة (مدير / مساعد / طالب) -->
   <section id="authView" class="panel" style="max-width:500px; margin:26px auto;">
     <div class="hero-card">
       <img id="heroTeacherImg" class="hero-photo" alt="مستر محمد علي عثمان" src="">
       <div>
         <h2 style="font-size:17px; margin-bottom:3px;">أهلاً بكم في الدراسات في حكاية</h2>
-        <p style="font-size:13px; color:var(--muted);">مع مستر محمد علي عثمان — أدخل كود الطالب لمتابعة الحضور والمدفوعات ومذكرات الشرح والامتحانات والفيديوهات.</p>
+        <p style="font-size:13px; color:var(--muted);">مع مستر محمد علي عثمان — اكتب الكود أو كلمة السر الخاصة بك في الخانة بالأسفل للدخول مباشرة على وضعك (مدير / مساعد / طالب).</p>
       </div>
     </div>
 
     <div class="field">
-      <label>كود الطالب</label>
-      <input type="text" id="studentCodeInput" placeholder="مثال: HKA-101">
+      <label>الكود / كلمة السر</label>
+      <div style="display:flex; gap:8px;">
+        <input type="password" id="unifiedCodeInput" placeholder="اكتب كود الطالب أو الرقم السري للمساعد أو كلمة سر المدير..." autocomplete="off">
+        <button type="button" class="btn-secondary" id="toggleCodeVisibilityBtn" title="إظهار / إخفاء الكود">👁️</button>
+      </div>
     </div>
-    <button type="button" class="btn-full" id="studentLoginBtn">دخول بالكود</button>
+    <button type="button" class="btn-full" id="unifiedLoginBtn">دخول</button>
 
     <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); font-size:12.5px; color:var(--muted);">
       أكواد تجريبية للمعاينة:
-      <button type="button" class="btn-secondary" style="padding:4px 10px; font-size:12px;" onclick="window.quickCode('HKA-101')">HKA-101</button>
-      <button type="button" class="btn-secondary" style="padding:4px 10px; font-size:12px;" onclick="window.quickCode('HKA-102')">HKA-102</button>
-    </div>
-  </section>
-
-  <!-- 1.5) بوابة دخول بكلمة السر فقط -->
-  <section id="staffAuthView" class="panel hidden" style="max-width:500px; margin:26px auto;">
-    <div class="panel-header">
-      <h3>🔐 دخول الإدارة / المساعد بكلمة السر</h3>
-      <button type="button" class="btn-secondary" id="backToStudentAuthBtn" style="padding:5px 12px; font-size:12px;">رجوع لدخول الطالب</button>
-    </div>
-
-    <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
-      اكتب كلمة سر المدير أو الرقم السري الخاص بالمساعد للدخول مباشرة إلى الصلاحية المناسبة.
-    </p>
-
-    <div class="field">
-      <label>كلمة السر</label>
-      <input type="password" id="staffSecretInput" placeholder="أدخل كلمة سر المدير أو المساعد">
-    </div>
-    <button type="button" class="btn-full btn-success" id="staffSecretLoginBtn">دخول مباشر</button>
-
-    <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); font-size:12px; color:var(--muted); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-      <span>كلمة سر المدير الافتراضية: <strong>122006moh</strong></span>
-      <button type="button" class="btn-secondary" style="padding:4px 10px; font-size:12px;" id="openFirebaseSetupFromAuthBtn">⚙️ إعدادات Firebase</button>
+      <button type="button" class="btn-secondary" style="padding:4px 10px; font-size:12px;" onclick="window.quickCode('HKA-101')">طالب HKA-101</button>
+      <button type="button" class="btn-secondary" style="padding:4px 10px; font-size:12px;" onclick="window.quickCode('5555')">مساعد 5555</button>
+      <button type="button" class="btn-secondary" style="padding:4px 10px; font-size:12px;" onclick="window.quickCode('ADMIN-HKA')">مدير ADMIN-HKA</button>
     </div>
   </section>
 
@@ -317,7 +306,7 @@ textarea { min-height: 110px; resize: vertical; }
     </div>
   </section>
 
-  <!-- 3) لوحة المعلم / المساعد -->
+  <!-- 3) لوحة المعلم (المدير) / المساعد -->
   <section id="adminView" class="hidden">
     <div id="assistantRestrictionBanner" class="role-banner hidden">
       <div>
@@ -341,11 +330,11 @@ textarea { min-height: 110px; resize: vertical; }
     <div class="tabs">
       <button type="button" class="tab-btn active" data-admin-tab="scan">📷 سكان الحضور</button>
       <button type="button" class="tab-btn" data-admin-tab="dailyReport">📋 التقرير اليومي (24 ساعة)</button>
-      <button type="button" class="tab-btn" data-admin-tab="students">👥 الطلاب (حضور ودفع)</button>
-      <button type="button" class="tab-btn admin-only" data-admin-tab="groups">🗂️ المجموعات</button>
+      <button type="button" class="tab-btn" data-admin-tab="students">👥 الطلاب (حسب الصف والمجموعة)</button>
+      <button type="button" class="tab-btn admin-only" data-admin-tab="groups">🗂️ الصفوف والمجموعات</button>
       <button type="button" class="tab-btn admin-only" data-admin-tab="exams">🧩 استرداد امتحان بشفرة GSON</button>
       <button type="button" class="tab-btn admin-only" data-admin-tab="content">📚 PDF الشرح والفيديوهات</button>
-      <button type="button" class="tab-btn admin-only" data-admin-tab="staffMgmt">🧑‍💼 المساعدين وكلمات السر و Firebase</button>
+      <button type="button" class="tab-btn admin-only" data-admin-tab="staffMgmt">🧑‍💼 المساعدين وكود المدير</button>
     </div>
 
     <!-- السكان -->
@@ -387,10 +376,11 @@ textarea { min-height: 110px; resize: vertical; }
             <p style="font-size:12.5px; color:var(--muted);" id="dailyGeneralMeta">يعرض الحضور والغياب وحالة الدفع خلال آخر 24 ساعة.</p>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
-            <select id="dailyReportScopeSelect" style="width:auto;"><option value="all">كل المجموعات (تقرير عام شامل)</option></select>
-            <button type="button" class="btn-success" id="refreshDailyGeneralBtn">🔄 تحديث تقرير 24 ساعة</button>
-            <button type="button" class="btn-secondary" id="printDailyGeneralBtn">🖨️ طباعة / حفظ PDF</button>
-            <button type="button" class="btn-whatsapp" id="sendAllParentsBatchBtn">📲 إرسال لأولياء الأمور دفعة واحدة</button>
+            <select id="dailyReportGradeSelect" style="width:auto;"></select>
+            <select id="dailyReportScopeSelect" style="width:auto;"><option value="all">كل المجموعات</option></select>
+            <button type="button" class="btn-success" id="refreshDailyGeneralBtn">🔄 تحديث</button>
+            <button type="button" class="btn-secondary" id="printDailyGeneralBtn">🖨️ طباعة / PDF</button>
+            <button type="button" class="btn-whatsapp" id="sendAllParentsBatchBtn">📲 إرسال لأولياء الأمور</button>
           </div>
         </div>
 
@@ -424,15 +414,16 @@ textarea { min-height: 110px; resize: vertical; }
       </div>
     </div>
 
-    <!-- الطلاب -->
+    <!-- الطلاب (مفصولين حسب الصف والمجموعة) -->
     <div id="adminTabStudents" class="hidden">
       <div class="panel">
-        <div class="panel-header"><h3>➕ إضافة طالب جديد (توليد الكود تلقائياً)</h3></div>
+        <div class="panel-header"><h3>➕ إضافة طالب جديد (اختيار الصف ثم المجموعة)</h3></div>
         <div class="form-grid">
           <div class="field"><label>اسم الطالب</label><input type="text" id="newStName" placeholder="الاسم الثلاثي"></div>
           <div class="field"><label>رقم الطالب</label><input type="text" id="newStPhone" placeholder="010XXXXXXXX"></div>
           <div class="field"><label>رقم ولي الأمر</label><input type="text" id="newStParentPhone" placeholder="2010XXXXXXXX"></div>
-          <div class="field"><label>المجموعة</label><select id="newStGroup"></select></div>
+          <div class="field"><label>الصف الدراسي</label><select id="newStGrade"></select></div>
+          <div class="field"><label>المجموعة (مفصولة حسب الصف)</label><select id="newStGroup"></select></div>
         </div>
         <button type="button" class="btn-success" id="addStudentBtn">توليد الكود وحفظ الطالب</button>
       </div>
@@ -441,8 +432,9 @@ textarea { min-height: 110px; resize: vertical; }
         <div class="panel-header">
           <h3>👥 قائمة الطلاب (<span id="studentsCountSpan">0</span>)</h3>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="filterGradeSelect" style="width:auto;"></select>
             <select id="filterGroupSelect" style="width:auto;"></select>
-            <input type="search" id="searchStudentInput" placeholder="بحث بالاسم أو الكود..." style="width:190px;">
+            <input type="search" id="searchStudentInput" placeholder="بحث بالاسم أو الكود..." style="width:180px;">
           </div>
         </div>
         <div id="studentsListContainer"></div>
@@ -512,19 +504,22 @@ textarea { min-height: 110px; resize: vertical; }
       </div>
     </div>
 
-    <!-- المجموعات -->
+    <!-- الصفوف والمجموعات (بدون خانة قاعة — اسم المجموعة والصف فقط) -->
     <div id="adminTabGroups" class="hidden">
       <div class="panel">
         <div class="panel-header"><h3>➕ إضافة مجموعة جديدة</h3></div>
         <div class="form-grid">
-          <div class="field"><label>اسم المجموعة</label><input type="text" id="newGrpName" placeholder="السبت والثلاثاء - 4 عصراً"></div>
-          <div class="field"><label>الموعد / ملاحظة</label><input type="text" id="newGrpSchedule" placeholder="قاعة 1"></div>
-          <div class="field"><label>رابط جروب الواتساب</label><input type="url" id="newGrpWa" placeholder="https://chat.whatsapp.com/..."></div>
+          <div class="field"><label>اسم المجموعة</label><input type="text" id="newGrpName" placeholder="مثال: السبت والثلاثاء - 4 عصراً"></div>
+          <div class="field"><label>الصف الدراسي</label><select id="newGrpGrade"></select></div>
+          <div class="field"><label>رابط جروب الواتساب (اختياري)</label><input type="url" id="newGrpWa" placeholder="https://chat.whatsapp.com/..."></div>
         </div>
         <button type="button" class="btn-success" id="addGroupBtn">إضافة المجموعة</button>
       </div>
       <div class="panel">
-        <div class="panel-header"><h3>🗂️ المجموعات الحالية</h3></div>
+        <div class="panel-header">
+          <h3>🗂️ المجموعات مقسمة حسب الصفوف</h3>
+          <select id="manageGroupsGradeFilter" style="width:auto;"></select>
+        </div>
         <div id="groupsListContainer"></div>
       </div>
       <div class="panel" id="reportPrintArea">
@@ -586,64 +581,45 @@ textarea { min-height: 110px; resize: vertical; }
       <div class="panel"><div class="panel-header"><h3>🎬 مكتبة الفيديوهات</h3></div><div id="adminVideosList"></div></div>
     </div>
 
-    <!-- المساعدين وكلمات السر وربط Firebase -->
+    <!-- المساعدين وكود المدير والمزامنة -->
     <div id="adminTabStaffMgmt" class="hidden">
       <div class="panel">
-        <div class="panel-header"><h3>🔑 تغيير كلمة سر المدير</h3></div>
+        <div class="panel-header"><h3>👑 تغيير كود / كلمة سر دخول المدير</h3></div>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">هذا الكود هو ما تكتبه في شاشة الدخول الوحيدة للدخول مباشرة إلى وضع المدير.</p>
         <div class="form-grid" style="align-items:end;">
-          <div class="field">
-            <label>كلمة سر المدير الجديدة</label>
-            <input type="text" id="newAdminPasswordInput" placeholder="مثال: 122006moh">
-          </div>
-          <div class="field">
-            <button type="button" class="btn-success" id="saveAdminPasswordBtn">💾 حفظ كلمة سر المدير</button>
-          </div>
+          <div class="field"><label>كود المدير الجديد</label><input type="text" id="adminCodeSettingInput" placeholder="مثال: ADMIN-HKA"></div>
+          <div class="field"><button type="button" class="btn-success" id="saveAdminCodeBtn">💾 حفظ كود المدير</button></div>
         </div>
       </div>
+
+      <div class="panel">
+        <div class="panel-header"><h3>🧑‍💼 إضافة سكرتير / مساعد (Assistant)</h3></div>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">اكتب اسم المساعد والرقم السري الخاص به؛ عندما يكتبه في خانة الكود الرئيسية سيدخل مباشرة على وضع المساعد.</p>
+        <div class="form-grid">
+          <div class="field"><label>اسم المساعد / السكرتير</label><input type="text" id="newAstName" placeholder="أ. محمود (السكرتير)"></div>
+          <div class="field"><label>الرقم السري للمساعد (الكود)</label><input type="text" id="newAstPin" placeholder="5566"></div>
+        </div>
+        <button type="button" class="btn-success" id="addAssistantBtn">➕ إضافة المساعد</button>
+      </div>
+      <div class="panel"><div class="panel-header"><h3>📋 قائمة المساعدين المسجلين</h3></div><div id="assistantsListContainer"></div></div>
 
       <div class="panel" id="firebaseConfigPanel">
         <div class="panel-header">
-          <h3>🔥 إعدادات Firebase (للمزامنة السحابية مع Firestore)</h3>
+          <h3>🔥 ربط Firestore (اختياري للمزامنة السحابية بين الأجهزة)</h3>
         </div>
-        <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
-          الصق كائن <code>firebaseConfig</code> من مشروعك في Firebase Console، ثم اضغط <strong>حفظ وتفعيل Firebase</strong>. سيتم حفظ الإعدادات في المتصفح لتعمل على موقعك في GitHub Pages.
-        </p>
         <div class="field">
           <label>لصق firebaseConfig كاملاً (JSON أو JS object)</label>
-          <textarea id="firebaseConfigPaste" dir="ltr" style="font-family:Consolas, monospace; min-height:120px;" placeholder='{
+          <textarea id="firebaseConfigPaste" dir="ltr" style="font-family:Consolas, monospace; min-height:110px;" placeholder='{
   "apiKey": "...",
-  "authDomain": "your-project.firebaseapp.com",
-  "projectId": "your-project-id",
-  "storageBucket": "your-project.appspot.com",
-  "messagingSenderId": "...",
-  "appId": "..."
+  "projectId": "your-project-id"
 }'></textarea>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-          <button type="button" class="btn-success" id="saveFirebaseConfigBtn">💾 حفظ وتفعيل Firebase</button>
-          <button type="button" class="btn-secondary" id="clearFirebaseConfigBtn">إزالة الربط (العودة للوضع المحلي)</button>
-          <button type="button" class="btn-secondary" id="syncToCloudBtn">☁️ رفع البيانات الحالية إلى Firestore</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-success" id="saveFirebaseConfigBtn">💾 حفظ وتفعيل</button>
+          <button type="button" class="btn-secondary" id="clearFirebaseConfigBtn">إزالة الربط</button>
+          <button type="button" class="btn-secondary" id="syncToCloudBtn">☁️ مزامنة الآن</button>
         </div>
-        <div class="code-box">// قواعد Firestore المقترحة (Rules) للمزامنة بكلمة السر:
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /platforms/{docId} {
-      allow read, write: if true;
-    }
-  }
-}</div>
       </div>
-
-      <div class="panel">
-        <div class="panel-header"><h3>🧑‍💼 إضافة سكرتير / مساعد (Assistant) بصلاحيات محدودة</h3></div>
-        <div class="form-grid">
-          <div class="field"><label>اسم المساعد / السكرتير</label><input type="text" id="newAstName" placeholder="أ. محمود (السكرتير)"></div>
-          <div class="field"><label>كلمة سر المساعد (PIN)</label><input type="text" id="newAstPin" placeholder="5566"></div>
-        </div>
-        <button type="button" class="btn-success" id="addAssistantBtn">➕ إضافة حساب المساعد</button>
-      </div>
-      <div class="panel"><div class="panel-header"><h3>📋 قائمة المساعدين المسجلين</h3></div><div id="assistantsListContainer"></div></div>
     </div>
   </section>
 
@@ -676,7 +652,16 @@ service cloud.firestore {
 const STORAGE_KEY = "aldarasat_hikaya_platform_v7";
 const PHOTO_KEY = "aldarasat_teacher_photo_v1";
 const FIREBASE_CFG_KEY = "aldarasat_firebase_config_v1";
-const DEFAULT_ADMIN_PASS = "122006moh";
+const GRADES = [
+  "رابعة ابتدائي",
+  "خامسة ابتدائي",
+  "سادسة ابتدائي",
+  "أولى إعدادي",
+  "تانية إعدادي",
+  "تالتة إعدادي",
+  "أولى ثانوي"
+];
+
 const $ = (id) => document.getElementById(id);
 const currentMonthStr = () => new Date().toISOString().slice(0, 7);
 const todayStr = () => new Date().toISOString().slice(0, 10);
@@ -702,45 +687,50 @@ function defaultState() {
   const now = Date.now();
   const m = currentMonthStr();
   return {
-    adminPassword: DEFAULT_ADMIN_PASS,
+    adminCode: "ADMIN-HKA",
     assistants: [{ id: "ast1", name: "السكرتير المساعد (تجريبي)", pin: "5555" }],
     groups: [
-      { id: "g1", name: "السبت والثلاثاء - 4 عصراً", schedule: "قاعة 1", whatsappLink: "https://chat.whatsapp.com/" },
-      { id: "g2", name: "الأحد والأربعاء - 6 مساءً", schedule: "قاعة 2", whatsappLink: "https://chat.whatsapp.com/" }
+      { id: "g4_1", name: "السبت والثلاثاء - 4 عصراً", grade: "رابعة ابتدائي", whatsappLink: "" },
+      { id: "g5_1", name: "الأحد والأربعاء - 4 عصراً", grade: "خامسة ابتدائي", whatsappLink: "" },
+      { id: "g6_1", name: "الاثنين والخميس - 4 عصراً", grade: "سادسة ابتدائي", whatsappLink: "" },
+      { id: "g7_1", name: "السبت والثلاثاء - 6 مساءً", grade: "أولى إعدادي", whatsappLink: "" },
+      { id: "g8_1", name: "الأحد والأربعاء - 6 مساءً", grade: "تانية إعدادي", whatsappLink: "" },
+      { id: "g9_1", name: "الاثنين والخميس - 6 مساءً", grade: "تالتة إعدادي", whatsappLink: "" },
+      { id: "g10_1", name: "السبت والثلاثاء - 8 مساءً", grade: "أولى ثانوي", whatsappLink: "" }
     ],
     students: [
-      { id: "s1", name: "أحمد محمود", phone: "01011112222", code: "HKA-101", parentPhone: "201000000000", groupId: "g1", feeStatus: "مدفوع ✅", teacherNotes: "ملتزم وممتاز" },
-      { id: "s2", name: "سارة حسن", phone: "01033334444", code: "HKA-102", parentPhone: "201000000001", groupId: "g1", feeStatus: "متبقي ⏳", teacherNotes: "تحتاج مراجعة على الوحدة الأولى" },
-      { id: "s3", name: "كريم سمير", phone: "01055556666", code: "HKA-103", parentPhone: "201000000002", groupId: "g2", feeStatus: "مدفوع ✅", teacherNotes: "" }
+      { id: "s1", name: "أحمد محمود", phone: "01011112222", code: "HKA-101", parentPhone: "201000000000", groupId: "g7_1", feeStatus: "مدفوع ✅", teacherNotes: "ملتزم وممتاز" },
+      { id: "s2", name: "سارة حسن", phone: "01033334444", code: "HKA-102", parentPhone: "201000000001", groupId: "g4_1", feeStatus: "متبقي ⏳", teacherNotes: "تحتاج مراجعة على الوحدة الأولى" },
+      { id: "s3", name: "كريم سمير", phone: "01055556666", code: "HKA-103", parentPhone: "201000000002", groupId: "g10_1", feeStatus: "مدفوع ✅", teacherNotes: "" }
     ],
     attendance: [
-      { studentId: "s1", groupId: "g1", date: todayStr(), status: "present", timestamp: now - 3600000 },
-      { studentId: "s3", groupId: "g2", date: `${m}-06`, status: "present", timestamp: now - 86400000 * 5 }
+      { studentId: "s1", groupId: "g7_1", date: todayStr(), status: "present", timestamp: now - 3600000 },
+      { studentId: "s3", groupId: "g10_1", date: `${m}-06`, status: "present", timestamp: now - 86400000 * 5 }
     ],
     payments: [
-      { id: "p1", studentId: "s1", groupId: "g1", type: "month", title: "اشتراك الشهر", amount: 150, date: todayStr(), timestamp: now - 1800000, recordedBy: "المعلم" },
-      { id: "p2", studentId: "s1", groupId: "g1", type: "booklet", title: "مذكرة الوحدة الأولى", amount: 50, date: todayStr(), timestamp: now - 1200000, recordedBy: "السكرتير المساعد" }
+      { id: "p1", studentId: "s1", groupId: "g7_1", type: "month", title: "اشتراك الشهر", amount: 150, date: todayStr(), timestamp: now - 1800000, recordedBy: "المدير" },
+      { id: "p2", studentId: "s1", groupId: "g7_1", type: "booklet", title: "مذكرة الوحدة الأولى", amount: 50, date: todayStr(), timestamp: now - 1200000, recordedBy: "السكرتير المساعد" }
     ],
     exams: [{ studentId: "s1", title: "امتحان شهر 1", score: 19, total: 20, date: `${m}-09` }],
     codeExams: [{
-      id: "ce1", groupId: "g1", title: "امتحان سريع - تاريخ",
+      id: "ce1", groupId: "g7_1", title: "امتحان سريع - تاريخ",
       questions: [{ q: "عاصمة مصر القديمة؟", options: { A: "منف", B: "طيبة", C: "الإسكندرية" }, answer: "B" }]
     }],
-    videos: [{ id: "v1", groupId: "g1", title: "شرح الدرس الأول - الدراسات في حكاية", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" }],
+    videos: [{ id: "v1", groupId: "g7_1", title: "شرح الدرس الأول - الدراسات في حكاية", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" }],
     pdfs: []
   };
 }
 
 let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultState();
-state.adminPassword = DEFAULT_ADMIN_PASS;
+if (!state.adminCode) state.adminCode = "ADMIN-HKA";
 if (!state.pdfs) state.pdfs = [];
 if (!state.assistants) state.assistants = [{ id: "ast1", name: "السكرتير المساعد", pin: "5555" }];
-localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+state.groups = (state.groups || []).map(g => ({ ...g, grade: g.grade || GRADES[0] }));
 
 let activeStudentId = null;
 let html5QrScanner = null;
 let currentStudentObj = null;
-let currentStaffRole = null;
+let currentStaffRole = null; // 'admin' | 'assistant'
 let currentAssistantObj = null;
 let lastReportData = null;
 let batchQueueItems = [];
@@ -751,6 +741,7 @@ let firebaseDb = null;
 let cloudEnabled = false;
 
 const isAssistantMode = () => currentStaffRole === "assistant";
+const groupLabel = (g) => g ? `${g.name} — ${g.grade}` : "غير محددة";
 
 function showMsg(text, isErr = false) {
   const el = $("globalMsg");
@@ -766,9 +757,7 @@ function saveState() {
   } catch (e) {
     showMsg("تنبيه: مساحة التخزين المحلية ممتلئة. يُفضل استخدام روابط جوجل درايف للملفات الكبيرة.", true);
   }
-  if (cloudEnabled && firebaseDb) {
-    syncStateToCloud(true);
-  }
+  if (cloudEnabled && firebaseDb) syncStateToCloud(true);
 }
 
 async function syncStateToCloud(silent = false) {
@@ -783,7 +772,7 @@ async function syncStateToCloud(silent = false) {
       state: safeState,
       updatedAt: Date.now()
     }, { merge: true });
-    if (!silent) showMsg("☁️ تم رفع ومزامنة البيانات مع Firebase Firestore بنجاح!");
+    if (!silent) showMsg("☁️ تم رفع ومزامنة البيانات مع Firestore بنجاح!");
   } catch (err) {
     if (!silent) showMsg("تعذر المزامنة مع Firestore: " + err.message, true);
   }
@@ -796,20 +785,13 @@ function initFirebaseFromConfig(cfg) {
     return false;
   }
   try {
-    if (!firebase.apps.length) {
-      firebaseApp = firebase.initializeApp(cfg);
-    } else {
-      firebaseApp = firebase.app();
-    }
+    firebaseApp = !firebase.apps.length ? firebase.initializeApp(cfg) : firebase.app();
     firebaseDb = firebase.firestore();
     cloudEnabled = true;
-    $("cloudStatusBadge").textContent = "متصل بـ Firebase 🔥";
-
+    $("cloudStatusBadge").textContent = "متصل بـ Firestore 🔥";
     firebaseDb.collection("platforms").doc("aldarasat_hikaya_main").onSnapshot((doc) => {
       if (doc.exists && doc.data().state) {
-        const cloudState = doc.data().state;
-        state = { ...defaultState(), ...cloudState };
-        if (!state.adminPassword) state.adminPassword = DEFAULT_ADMIN_PASS;
+        state = { ...defaultState(), ...doc.data().state };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         if (currentStudentObj) {
           const fresh = state.students.find(s => s.id === currentStudentObj.id);
@@ -821,17 +803,14 @@ function initFirebaseFromConfig(cfg) {
     return true;
   } catch (e) {
     cloudEnabled = false;
-    $("cloudStatusBadge").textContent = "خطأ Firebase";
+    $("cloudStatusBadge").textContent = "خطأ Firestore";
     return false;
   }
 }
 
 function parseFirebaseConfigText(raw) {
-  let clean = raw.trim();
-  clean = clean.replace(/^(?:const|let|var)?\s*firebaseConfig\s*=\s*/i, "").replace(/;$/, "").trim();
-  try {
-    return JSON.parse(clean);
-  } catch (_) {
+  let clean = raw.trim().replace(/^(?:const|let|var)?\s*firebaseConfig\s*=\s*/i, "").replace(/;$/, "").trim();
+  try { return JSON.parse(clean); } catch (_) {
     const obj = {};
     const regex = /["']?([a-zA-Z0-9_]+)["']?\s*:\s*["']([^"']+)["']/g;
     let m;
@@ -874,29 +853,19 @@ $("themeBtn").onclick = () => {
   $("themeBtn").textContent = document.body.classList.contains("dark") ? "الوضع النهاري" : "الوضع الليلي";
 };
 
-$("openStaffLoginBtn").onclick = () => {
-  stopScanner();
-  $("authView").classList.add("hidden");
-  $("studentView").classList.add("hidden");
-  $("adminView").classList.add("hidden");
-  $("staffAuthView").classList.remove("hidden");
-  $("staffSecretInput").focus();
-};
-
-$("backToStudentAuthBtn").onclick = () => {
-  $("staffAuthView").classList.add("hidden");
-  $("authView").classList.remove("hidden");
+$("toggleCodeVisibilityBtn").onclick = () => {
+  const inp = $("unifiedCodeInput");
+  inp.type = inp.type === "password" ? "text" : "password";
 };
 
 function enterStaffDashboard(role, assistantObj = null) {
   currentStaffRole = role;
   currentAssistantObj = assistantObj;
-  $("staffAuthView").classList.add("hidden");
+  currentStudentObj = null;
   $("authView").classList.add("hidden");
   $("studentView").classList.add("hidden");
   $("adminView").classList.remove("hidden");
   $("logoutBtn").classList.remove("hidden");
-  $("openStaffLoginBtn").textContent = "🔄 تبديل الحساب";
 
   const restricted = role === "assistant";
   document.querySelectorAll(".admin-only").forEach(el => el.classList.toggle("hidden", restricted));
@@ -907,49 +876,50 @@ function enterStaffDashboard(role, assistantObj = null) {
   renderAdmin();
 }
 
-function loginBySecret(secret) {
-  const clean = String(secret || "").trim();
-  if (!clean) return showMsg("أدخل كلمة السر أولاً", true);
+function handleUnifiedLogin(rawCode) {
+  const code = String(rawCode || "").trim();
+  if (!code) return showMsg("من فضلك اكتب الكود أو كلمة السر", true);
 
-  const adminPass = state.adminPassword || DEFAULT_ADMIN_PASS;
-  if (clean === adminPass) {
-    $("staffSecretInput").value = "";
+  // 1) دخول المدير بكود المدير
+  if (code === String(state.adminCode)) {
+    $("unifiedCodeInput").value = "";
     enterStaffDashboard("admin", null);
-    showMsg("مرحباً بك يا مستر محمد علي عثمان (تم الدخول كمدير)");
+    showMsg("مرحباً بك يا مستر محمد علي عثمان (وضع المدير)");
     return;
   }
 
-  const ast = (state.assistants || []).find(a => String(a.pin || "").trim() === clean);
+  // 2) دخول المساعد بالرقم السري الذي أنشأه المدير
+  const ast = state.assistants.find(a => String(a.pin) === code);
   if (ast) {
-    $("staffSecretInput").value = "";
+    $("unifiedCodeInput").value = "";
     enterStaffDashboard("assistant", ast);
-    showMsg(`تم الدخول كمساعد: ${ast.name}`);
+    showMsg(`تم الدخول بصلاحيات المساعد: ${ast.name}`);
     return;
   }
 
-  showMsg("كلمة السر غير صحيحة", true);
+  // 3) دخول الطالب بكود الطالب
+  const st = state.students.find(s => (s.code || "").toLowerCase() === code.toLowerCase());
+  if (st) {
+    $("unifiedCodeInput").value = "";
+    currentStudentObj = st;
+    currentStaffRole = null;
+    currentAssistantObj = null;
+    $("authView").classList.add("hidden");
+    $("adminView").classList.add("hidden");
+    $("studentView").classList.remove("hidden");
+    $("logoutBtn").classList.remove("hidden");
+    renderStudentDashboard(st);
+    return;
+  }
+
+  showMsg("الكود أو كلمة السر غير صحيحة", true);
 }
 
-$("staffSecretLoginBtn").onclick = () => loginBySecret($("staffSecretInput").value);
-$("staffSecretInput").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") loginBySecret($("staffSecretInput").value);
+window.quickCode = (code) => { $("unifiedCodeInput").value = code; handleUnifiedLogin(code); };
+$("unifiedLoginBtn").onclick = () => handleUnifiedLogin($("unifiedCodeInput").value);
+$("unifiedCodeInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") handleUnifiedLogin($("unifiedCodeInput").value);
 });
-
-$("saveAdminPasswordBtn").onclick = () => {
-  if (isAssistantMode()) return;
-  const nextPass = $("newAdminPasswordInput").value.trim();
-  if (nextPass.length < 4) return showMsg("اكتب كلمة سر للمدير لا تقل عن 4 أحرف", true);
-  state.adminPassword = nextPass;
-  $("newAdminPasswordInput").value = "";
-  saveState();
-  showMsg("✅ تم تحديث كلمة سر المدير بنجاح");
-};
-
-$("openFirebaseSetupFromAuthBtn").onclick = () => {
-  enterStaffDashboard("admin", null);
-  document.querySelector('[data-admin-tab="staffMgmt"]').click();
-  $("firebaseConfigPanel").scrollIntoView({ behavior: "smooth" });
-};
 
 $("logoutBtn").onclick = () => {
   stopScanner();
@@ -958,11 +928,21 @@ $("logoutBtn").onclick = () => {
   currentAssistantObj = null;
   $("studentView").classList.add("hidden");
   $("adminView").classList.add("hidden");
-  $("staffAuthView").classList.add("hidden");
   $("logoutBtn").classList.add("hidden");
-  $("openStaffLoginBtn").textContent = "🔐 دخول بكلمة سر";
   $("authView").classList.remove("hidden");
-  $("studentCodeInput").value = "";
+  $("unifiedCodeInput").value = "";
+};
+
+$("saveAdminCodeBtn").onclick = () => {
+  if (isAssistantMode()) return;
+  const newCode = $("adminCodeSettingInput").value.trim();
+  if (!newCode) return showMsg("اكتب كود المدير الجديد", true);
+  if (state.assistants.some(a => String(a.pin) === newCode)) {
+    return showMsg("هذا الكود مستخدم لأحد المساعدين، اختر كوداً آخر للمدير", true);
+  }
+  state.adminCode = newCode;
+  saveState();
+  showMsg("✅ تم تحديث كود المدير بنجاح");
 };
 
 $("saveFirebaseConfigBtn").onclick = () => {
@@ -972,8 +952,7 @@ $("saveFirebaseConfigBtn").onclick = () => {
     return showMsg("تأكد من لصق firebaseConfig صحيح يحتوي على apiKey و projectId", true);
   }
   localStorage.setItem(FIREBASE_CFG_KEY, raw);
-  const ok = initFirebaseFromConfig(cfg);
-  if (ok) showMsg("✅ تم تفعيل Firebase Firestore بنجاح!");
+  if (initFirebaseFromConfig(cfg)) showMsg("✅ تم تفعيل مزامنة Firestore بنجاح!");
 };
 
 $("clearFirebaseConfigBtn").onclick = () => {
@@ -981,25 +960,10 @@ $("clearFirebaseConfigBtn").onclick = () => {
   $("firebaseConfigPaste").value = "";
   cloudEnabled = false;
   $("cloudStatusBadge").textContent = "وضع محلي (Local)";
-  showMsg("تم إزالة ربط Firebase");
+  showMsg("تم إزالة ربط Firestore");
 };
 
 $("syncToCloudBtn").onclick = () => syncStateToCloud(false);
-
-window.quickCode = (code) => { $("studentCodeInput").value = code; loginStudentByCode(code); };
-function loginStudentByCode(rawCode) {
-  const clean = String(rawCode || "").trim().toLowerCase();
-  const st = state.students.find(s => (s.code || "").toLowerCase() === clean);
-  if (!st) return showMsg("الكود غير صحيح أو غير مسجل", true);
-  currentStudentObj = st;
-  $("authView").classList.add("hidden"); $("adminView").classList.add("hidden"); $("staffAuthView").classList.add("hidden");
-  $("studentView").classList.remove("hidden"); $("logoutBtn").classList.remove("hidden");
-  renderStudentDashboard(st);
-}
-$("studentLoginBtn").onclick = () => loginStudentByCode($("studentCodeInput").value);
-$("studentCodeInput").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") loginStudentByCode($("studentCodeInput").value);
-});
 
 function renderQrInto(container, text, size = 160) {
   container.innerHTML = "";
@@ -1026,7 +990,7 @@ function renderStudentDashboard(st) {
   $("stCodeText").textContent = `الكود: ${st.code}`;
   renderQrInto($("studentQrContainer"), st.code, 160);
   const grp = state.groups.find(g => g.id === st.groupId);
-  $("stGroupInfo").textContent = grp ? `المجموعة: ${grp.name} ${grp.schedule ? "• " + grp.schedule : ""}` : "المجموعة: غير محددة";
+  $("stGroupInfo").textContent = grp ? `الصف: ${grp.grade} • المجموعة: ${grp.name}` : "المجموعة: غير محددة";
   if (grp && grp.whatsappLink) { $("stWhatsappGroupBtn").href = grp.whatsappLink; $("stWhatsappGroupBtn").classList.remove("hidden"); }
   else $("stWhatsappGroupBtn").classList.add("hidden");
 
@@ -1095,7 +1059,7 @@ $("downloadQrBtn").onclick = () => {
 function openPrintCardForStudent(st) {
   const grp = state.groups.find(g => g.id === st.groupId);
   $("cardStudentName").textContent = st.name;
-  $("cardStudentGroup").textContent = grp ? `المجموعة: ${grp.name}` : "بدون مجموعة";
+  $("cardStudentGroup").textContent = grp ? `${grp.grade} — ${grp.name}` : "بدون مجموعة";
   $("cardStudentCode").textContent = `الكود: ${st.code}`;
   renderQrInto($("cardQrBox"), st.code, 165);
   $("printCardModal").classList.remove("hidden");
@@ -1119,53 +1083,130 @@ document.querySelectorAll("[data-admin-tab]").forEach(btn => {
     });
     if (tab !== "scan") stopScanner();
     if (tab === "dailyReport") generateDailyGeneralReport();
-    if (tab === "staffMgmt") renderAssistantsAdmin();
+    if (tab === "staffMgmt") {
+      $("adminCodeSettingInput").value = state.adminCode;
+      renderAssistantsAdmin();
+    }
   };
 });
 
+function populateGradeSelects() {
+  const gradeOpts = GRADES.map(gr => `<option value="${gr}">${gr}</option>`).join("");
+  const gradeFilterOpts = `<option value="all">كل الصفوف</option>` + gradeOpts;
+  $("newGrpGrade").innerHTML = gradeOpts;
+  $("newStGrade").innerHTML = gradeOpts;
+  $("filterGradeSelect").innerHTML = gradeFilterOpts;
+  $("manageGroupsGradeFilter").innerHTML = gradeFilterOpts;
+  $("dailyReportGradeSelect").innerHTML = gradeFilterOpts;
+}
+
+function updateNewStudentGroupOptions() {
+  const selectedGrade = $("newStGrade").value;
+  const list = state.groups.filter(g => g.grade === selectedGrade);
+  $("newStGroup").innerHTML = list.length
+    ? list.map(g => `<option value="${g.id}">${g.name}</option>`).join("")
+    : `<option value="">لا توجد مجموعات لهذا الصف بعد</option>`;
+}
+
+function updateFilterGroupOptions() {
+  const selectedGrade = $("filterGradeSelect").value || "all";
+  const list = selectedGrade === "all" ? state.groups : state.groups.filter(g => g.grade === selectedGrade);
+  $("filterGroupSelect").innerHTML = `<option value="all">كل المجموعات</option>` + list.map(g => `<option value="${g.id}">${groupLabel(g)}</option>`).join("");
+}
+
+function updateDailyReportGroupOptions() {
+  const selectedGrade = $("dailyReportGradeSelect").value || "all";
+  const list = selectedGrade === "all" ? state.groups : state.groups.filter(g => g.grade === selectedGrade);
+  $("dailyReportScopeSelect").innerHTML = `<option value="all">كل المجموعات</option>` + list.map(g => `<option value="${g.id}">${groupLabel(g)}</option>`).join("");
+}
+
+$("newStGrade").onchange = updateNewStudentGroupOptions;
+$("filterGradeSelect").onchange = () => { updateFilterGroupOptions(); renderStudents(); };
+$("manageGroupsGradeFilter").onchange = renderGroups;
+$("dailyReportGradeSelect").onchange = () => { updateDailyReportGroupOptions(); generateDailyGeneralReport(); };
+
 function renderAdmin() {
-  const opts = state.groups.map(g => `<option value="${g.id}">${g.name}</option>`).join("");
-  $("newStGroup").innerHTML = opts || `<option value="">أضف مجموعة أولاً</option>`;
-  $("dtGroupSelect").innerHTML = opts;
-  $("filterGroupSelect").innerHTML = `<option value="all">كل المجموعات</option>` + opts;
-  $("dailyReportScopeSelect").innerHTML = `<option value="all">كل المجموعات (تقرير عام شامل)</option>` + opts;
-  $("reportGroupSelect").innerHTML = opts;
-  $("codeExamGroup").innerHTML = opts;
-  $("videoGroupSelect").innerHTML = opts;
-  $("pdfGroupSelect").innerHTML = opts;
+  populateGradeSelects();
+  updateNewStudentGroupOptions();
+  updateFilterGroupOptions();
+  updateDailyReportGroupOptions();
+
+  const allOpts = state.groups.map(g => `<option value="${g.id}">${groupLabel(g)}</option>`).join("");
+  $("dtGroupSelect").innerHTML = allOpts;
+  $("reportGroupSelect").innerHTML = allOpts;
+  $("codeExamGroup").innerHTML = allOpts;
+  $("videoGroupSelect").innerHTML = allOpts;
+  $("pdfGroupSelect").innerHTML = allOpts;
+
   renderStudents();
   generateDailyGeneralReport();
-  if (!isAssistantMode()) { renderGroups(); renderCodeExamsAdmin(); renderVideosAdmin(); renderPdfsAdmin(); renderAssistantsAdmin(); }
+  if (!isAssistantMode()) {
+    $("adminCodeSettingInput").value = state.adminCode;
+    renderGroups();
+    renderCodeExamsAdmin();
+    renderVideosAdmin();
+    renderPdfsAdmin();
+    renderAssistantsAdmin();
+  }
 }
 
 function renderGroups() {
+  const filterGrade = $("manageGroupsGradeFilter").value || "all";
+  const gradesToShow = filterGrade === "all" ? GRADES : [filterGrade];
   const box = $("groupsListContainer");
-  box.innerHTML = state.groups.length ? state.groups.map(g => `
-    <div class="row-card"><div><strong>${g.name}</strong><div style="font-size:12px;color:var(--muted);">${g.schedule || ""}</div></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;">
-      <button type="button" class="btn-secondary" onclick="window.openGroupReport24h('${g.id}')">📊 تقرير 24 ساعة</button>
-      ${g.whatsappLink ? `<a href="${g.whatsappLink}" target="_blank" class="btn btn-whatsapp">جروب واتساب</a>` : ""}
-      <button type="button" class="btn-danger" onclick="window.deleteGroup('${g.id}')">حذف</button>
-    </div></div>`).join("") : `<div class="empty-msg">لا توجد مجموعات.</div>`;
+
+  box.innerHTML = gradesToShow.map(gr => {
+    const grGroups = state.groups.filter(g => g.grade === gr);
+    const itemsHtml = grGroups.length ? grGroups.map(g => {
+      const count = state.students.filter(s => s.groupId === g.id).length;
+      return `<div class="row-card">
+        <div>
+          <strong>${g.name}</strong>
+          <span class="badge">${count} طالب</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn-secondary" onclick="window.openGroupReport24h('${g.id}')">📊 تقرير 24 ساعة</button>
+          ${g.whatsappLink ? `<a href="${g.whatsappLink}" target="_blank" class="btn btn-whatsapp">جروب واتساب</a>` : ""}
+          <button type="button" class="btn-danger" onclick="window.deleteGroup('${g.id}')">حذف</button>
+        </div>
+      </div>`;
+    }).join("") : `<div class="empty-msg" style="padding:10px;">لا توجد مجموعات مضافة في ${gr} بعد.</div>`;
+
+    return `<div class="grade-section-card">
+      <div class="grade-section-title">
+        <span>🎓 ${gr}</span>
+        <span class="badge">${grGroups.length} مجموعة</span>
+      </div>
+      ${itemsHtml}
+    </div>`;
+  }).join("");
 }
+
 window.openGroupReport24h = (id) => { if (!isAssistantMode()) { $("reportGroupSelect").value = id; generate24hReport(id); $("reportPrintArea").scrollIntoView({ behavior: "smooth" }); } };
 window.deleteGroup = (id) => { if (!isAssistantMode()) { state.groups = state.groups.filter(g => g.id !== id); saveState(); renderAdmin(); } };
 $("addGroupBtn").onclick = () => {
   if (isAssistantMode()) return;
-  const name = $("newGrpName").value.trim(); if (!name) return showMsg("اكتب اسم المجموعة", true);
-  state.groups.push({ id: "g_" + Date.now(), name, schedule: $("newGrpSchedule").value.trim(), whatsappLink: $("newGrpWa").value.trim() });
-  $("newGrpName").value = ""; $("newGrpSchedule").value = ""; $("newGrpWa").value = "";
-  saveState(); renderAdmin(); showMsg("تمت إضافة المجموعة");
+  const name = $("newGrpName").value.trim();
+  const grade = $("newGrpGrade").value;
+  if (!name) return showMsg("اكتب اسم المجموعة", true);
+  state.groups.push({ id: "g_" + Date.now(), name, grade, whatsappLink: $("newGrpWa").value.trim() });
+  $("newGrpName").value = ""; $("newGrpWa").value = "";
+  saveState(); renderAdmin(); showMsg(`تمت إضافة مجموعة «${name}» إلى ${grade}`);
 };
 
-function compute24hScopeData(scopeGroupId = "all") {
+function compute24hScopeData(scopeGrade = "all", scopeGroupId = "all") {
   const cutoff = Date.now() - 24 * 60 * 60 * 1000;
-  const scopedStudents = scopeGroupId === "all" ? state.students : state.students.filter(s => s.groupId === scopeGroupId);
-  const recentAtt = state.attendance.filter(a => (scopeGroupId === "all" || a.groupId === scopeGroupId) && (a.timestamp || 0) >= cutoff);
+  const allowedGroupIds = new Set(
+    state.groups
+      .filter(g => (scopeGrade === "all" || g.grade === scopeGrade) && (scopeGroupId === "all" || g.id === scopeGroupId))
+      .map(g => g.id)
+  );
+  const scopedStudents = state.students.filter(s => allowedGroupIds.has(s.groupId));
+  const recentAtt = state.attendance.filter(a => allowedGroupIds.has(a.groupId) && (a.timestamp || 0) >= cutoff);
   const presentMap = new Map(); recentAtt.forEach(a => presentMap.set(a.studentId, a.status));
   const presentStudents = scopedStudents.filter(s => presentMap.has(s.id));
   const absentStudents = scopedStudents.filter(s => !presentMap.has(s.id));
-  const recentPays = state.payments.filter(p => (scopeGroupId === "all" || p.groupId === scopeGroupId) && (p.timestamp || 0) >= cutoff);
+  const recentPays = state.payments.filter(p => allowedGroupIds.has(p.groupId) && (p.timestamp || 0) >= cutoff);
   const monthPays = recentPays.filter(p => p.type === "month");
   const bookletPays = recentPays.filter(p => p.type === "booklet");
   return {
@@ -1176,10 +1217,11 @@ function compute24hScopeData(scopeGroupId = "all") {
 }
 
 function generateDailyGeneralReport() {
+  const scopeGrade = $("dailyReportGradeSelect").value || "all";
   const scopeId = $("dailyReportScopeSelect").value || "all";
   const grpObj = scopeId === "all" ? null : state.groups.find(g => g.id === scopeId);
-  const scopeLabel = grpObj ? grpObj.name : "جميع المجموعات (التقرير العام للمنصة)";
-  const data = compute24hScopeData(scopeId);
+  const scopeLabel = grpObj ? groupLabel(grpObj) : (scopeGrade === "all" ? "جميع الصفوف والمجموعات" : `كل مجموعات ${scopeGrade}`);
+  const data = compute24hScopeData(scopeGrade, scopeId);
   const nowFormatted = new Date().toLocaleString("ar-EG");
   const hideFinancials = isAssistantMode();
   $("dailyGeneralMeta").textContent = `النطاق: ${scopeLabel} • ${nowFormatted}`;
@@ -1194,10 +1236,10 @@ function generateDailyGeneralReport() {
     const attBadge = attStatus ? `<span class="badge badge-ok">حاضر ✅</span>` : `<span class="badge badge-bad">غائب ❌</span>`;
     const paidMonth = data.recentPays.some(p => p.studentId === s.id && p.type === "month") || s.feeStatus === "مدفوع ✅";
     const booklets = state.payments.filter(p => p.studentId === s.id && p.type === "booklet");
-    return `<tr><td>${idx + 1}</td><td><strong>${s.name}</strong><br><span style="font-size:11.5px;color:#64748b;">${s.code}</span></td><td>${grp ? grp.name : "-"}</td><td>${attBadge}</td><td>${paidMonth ? `<span class="badge badge-ok">شهر ✅</span>` : `<span class="badge badge-warn">متبقي ⏳</span>`} ${booklets.length ? `<span class="badge">مذكرات (${booklets.length})</span>` : ""}</td><td>${s.parentPhone || "-"}</td></tr>`;
+    return `<tr><td>${idx + 1}</td><td><strong>${s.name}</strong><br><span style="font-size:11.5px;color:#64748b;">${s.code}</span></td><td>${groupLabel(grp)}</td><td>${attBadge}</td><td>${paidMonth ? `<span class="badge badge-ok">شهر ✅</span>` : `<span class="badge badge-warn">متبقي ⏳</span>`} ${booklets.length ? `<span class="badge">مذكرات (${booklets.length})</span>` : ""}</td><td>${s.parentPhone || "-"}</td></tr>`;
   }).join("");
 
-  $("dailyGeneralOutputBox").innerHTML = `<div class="stats">${statsHtml}</div><div style="overflow-x:auto;"><table class="report-table"><thead><tr><th>#</th><th>الطالب</th><th>المجموعة</th><th>الحضور</th><th>الدفع</th><th>ولي الأمر</th></tr></thead><tbody>${rowsHtml || `<tr><td colspan="6" style="text-align:center;">لا يوجد طلاب.</td></tr>`}</tbody></table></div>`;
+  $("dailyGeneralOutputBox").innerHTML = `<div class="stats">${statsHtml}</div><div style="overflow-x:auto;"><table class="report-table"><thead><tr><th>#</th><th>الطالب</th><th>الصف / المجموعة</th><th>الحضور</th><th>الدفع</th><th>ولي الأمر</th></tr></thead><tbody>${rowsHtml || `<tr><td colspan="6" style="text-align:center;">لا يوجد طلاب.</td></tr>`}</tbody></table></div>`;
 }
 
 $("dailyReportScopeSelect").onchange = generateDailyGeneralReport;
@@ -1207,10 +1249,11 @@ $("printDailyGeneralBtn").onclick = () => { generateDailyGeneralReport(); docume
 $("sendAllParentsBatchBtn").onclick = () => { $("batchParentsDrawer").classList.remove("hidden"); buildBatchParentsQueue(); };
 $("closeBatchDrawerBtn").onclick = () => $("batchParentsDrawer").classList.add("hidden");
 function buildBatchParentsQueue() {
+  const scopeGrade = $("dailyReportGradeSelect").value || "all";
   const scopeId = $("dailyReportScopeSelect").value || "all";
   const msgType = $("batchMessageTypeSelect").value;
   const customNote = $("batchCustomNoteInput").value.trim();
-  const data = compute24hScopeData(scopeId);
+  const data = compute24hScopeData(scopeGrade, scopeId);
   const targets = msgType === "absent" ? data.absentStudents : (msgType === "unpaid" ? data.scopedStudents.filter(s => s.feeStatus !== "مدفوع ✅") : data.scopedStudents);
   batchQueueItems = targets.map(s => {
     let body = msgType === "absent"
@@ -1241,13 +1284,20 @@ $("copyFullBatchReportBtn").onclick = () => {
 function generate24hReport(groupId) {
   if (isAssistantMode()) return;
   const grp = state.groups.find(g => g.id === groupId); if (!grp) return;
-  const data = compute24hScopeData(groupId);
+  const data = compute24hScopeData(grp.grade, groupId);
   lastReportData = { group: grp, ...data };
-  $("reportOutputBox").innerHTML = `<h4>تقرير ${grp.name}</h4><div class="stats"><div class="stat"><strong>${data.presentStudents.length}</strong><span>حضور</span></div><div class="stat"><strong>${data.absentStudents.length}</strong><span>غياب</span></div><div class="stat"><strong>${data.monthTotal + data.bookletTotal} ج.م</strong><span>تحصيل</span></div></div>`;
+  $("reportOutputBox").innerHTML = `<h4>تقرير ${groupLabel(grp)}</h4><div class="stats"><div class="stat"><strong>${data.presentStudents.length}</strong><span>حضور</span></div><div class="stat"><strong>${data.absentStudents.length}</strong><span>غياب</span></div><div class="stat"><strong>${data.monthTotal + data.bookletTotal} ج.م</strong><span>تحصيل</span></div></div>`;
 }
 $("generateReportBtn").onclick = () => generate24hReport($("reportGroupSelect").value);
 $("printReportBtn").onclick = () => { if (!isAssistantMode()) { document.body.classList.add("printing-report"); window.print(); setTimeout(() => document.body.classList.remove("printing-report"), 400); } };
-$("sendAbsentBatchWaBtn").onclick = () => { $("dailyReportScopeSelect").value = $("reportGroupSelect").value; $("batchMessageTypeSelect").value = "absent"; document.querySelector('[data-admin-tab="dailyReport"]').click(); $("batchParentsDrawer").classList.remove("hidden"); buildBatchParentsQueue(); };
+$("sendAbsentBatchWaBtn").onclick = () => {
+  const grp = state.groups.find(g => g.id === $("reportGroupSelect").value);
+  if (grp) { $("dailyReportGradeSelect").value = grp.grade; updateDailyReportGroupOptions(); $("dailyReportScopeSelect").value = grp.id; }
+  $("batchMessageTypeSelect").value = "absent";
+  document.querySelector('[data-admin-tab="dailyReport"]').click();
+  $("batchParentsDrawer").classList.remove("hidden");
+  buildBatchParentsQueue();
+};
 
 function generateAutoStudentCode(name, phone, parentPhone, groupId) {
   const grpIndex = Math.max(1, state.groups.findIndex(g => g.id === groupId) + 1);
@@ -1260,7 +1310,9 @@ function generateAutoStudentCode(name, phone, parentPhone, groupId) {
 }
 $("addStudentBtn").onclick = () => {
   const name = $("newStName").value.trim(); if (!name) return showMsg("اسم الطالب مطلوب", true);
-  const phone = $("newStPhone").value.trim(), parentPhone = $("newStParentPhone").value.trim(), groupId = $("newStGroup").value;
+  const groupId = $("newStGroup").value;
+  if (!groupId) return showMsg("أضف مجموعة لهذا الصف أولاً قبل إضافة الطالب", true);
+  const phone = $("newStPhone").value.trim(), parentPhone = $("newStParentPhone").value.trim();
   const code = generateAutoStudentCode(name, phone, parentPhone, groupId);
   const st = { id: "s_" + Date.now(), name, phone, code, parentPhone, groupId, feeStatus: "متبقي ⏳", teacherNotes: "" };
   state.students.push(st); $("newStName").value = ""; $("newStPhone").value = ""; $("newStParentPhone").value = "";
@@ -1268,13 +1320,21 @@ $("addStudentBtn").onclick = () => {
 };
 $("filterGroupSelect").onchange = renderStudents; $("searchStudentInput").oninput = renderStudents;
 function renderStudents() {
-  const fGroup = $("filterGroupSelect").value, search = $("searchStudentInput").value.trim().toLowerCase();
-  const list = state.students.filter(s => (fGroup === "all" || s.groupId === fGroup) && (!search || s.name.toLowerCase().includes(search) || s.code.toLowerCase().includes(search)));
+  const fGrade = $("filterGradeSelect").value || "all";
+  const fGroup = $("filterGroupSelect").value || "all";
+  const search = $("searchStudentInput").value.trim().toLowerCase();
+  const list = state.students.filter(s => {
+    const grp = state.groups.find(g => g.id === s.groupId);
+    const matchGrade = fGrade === "all" || (grp && grp.grade === fGrade);
+    const matchGroup = fGroup === "all" || s.groupId === fGroup;
+    const matchSearch = !search || s.name.toLowerCase().includes(search) || s.code.toLowerCase().includes(search);
+    return matchGrade && matchGroup && matchSearch;
+  });
   $("studentsCountSpan").textContent = list.length;
   $("studentsListContainer").innerHTML = list.length ? list.map(s => {
     const grp = state.groups.find(g => g.id === s.groupId);
-    return `<div class="row-card"><div><strong>${s.name}</strong> <span class="badge">${s.code}</span> <span class="badge ${s.feeStatus === 'مدفوع ✅' ? 'badge-ok' : 'badge-warn'}">${s.feeStatus || 'متبقي ⏳'}</span><div style="font-size:12px;color:var(--muted);">${grp ? grp.name : ""}</div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-secondary" onclick="window.printStudentById('${s.id}')">🖨️ كارت</button><button type="button" onclick="window.openStudentDetail('${s.id}')">ملف المتابعة</button></div></div>`;
-  }).join("") : `<div class="empty-msg">لا يوجد طلاب.</div>`;
+    return `<div class="row-card"><div><strong>${s.name}</strong> <span class="badge">${s.code}</span> <span class="badge ${s.feeStatus === 'مدفوع ✅' ? 'badge-ok' : 'badge-warn'}">${s.feeStatus || 'متبقي ⏳'}</span><div style="font-size:12px;color:var(--muted);">${groupLabel(grp)}</div></div><div style="display:flex;gap:6px;"><button type="button" class="btn-secondary" onclick="window.printStudentById('${s.id}')">🖨️ كارت</button><button type="button" onclick="window.openStudentDetail('${s.id}')">ملف المتابعة</button></div></div>`;
+  }).join("") : `<div class="empty-msg">لا يوجد طلاب مطابقون للبحث أو الصف المختار.</div>`;
 }
 window.printStudentById = (id) => { const s = state.students.find(x => x.id === id); if (s) openPrintCardForStudent(s); };
 window.openStudentDetail = (id) => {
@@ -1363,11 +1423,19 @@ window.deleteVideo = (id) => { state.videos = state.videos.filter(v => v.id !== 
 
 $("addAssistantBtn").onclick = () => {
   if (isAssistantMode()) return;
-  const name = $("newAstName").value.trim(), pin = $("newAstPin").value.trim(); if (!name || !pin) return;
-  state.assistants.push({ id: "ast_" + Date.now(), name, pin }); $("newAstName").value = ""; $("newAstPin").value = "";
-  saveState(); renderAssistantsAdmin(); showMsg("✅ تم إضافة المساعد");
+  const name = $("newAstName").value.trim(), pin = $("newAstPin").value.trim();
+  if (!name || !pin) return showMsg("اكتب اسم المساعد والرقم السري", true);
+  if (pin === String(state.adminCode)) return showMsg("لا يمكن استخدام كود المدير للمساعد", true);
+  if (state.assistants.some(a => String(a.pin) === pin)) return showMsg("هذا الرقم السري مستخدم لمساعد آخر", true);
+  state.assistants.push({ id: "ast_" + Date.now(), name, pin });
+  $("newAstName").value = ""; $("newAstPin").value = "";
+  saveState(); renderAssistantsAdmin(); showMsg("✅ تم إضافة المساعد بنجاح");
 };
-function renderAssistantsAdmin() { $("assistantsListContainer").innerHTML = state.assistants.map(a => `<div class="row-card"><div><strong>🧑‍💼 ${a.name}</strong> (كلمة السر: ${a.pin})</div><button type="button" class="btn-danger" onclick="window.deleteAssistant('${a.id}')">حذف</button></div>`).join(""); }
+function renderAssistantsAdmin() {
+  $("assistantsListContainer").innerHTML = state.assistants.length
+    ? state.assistants.map(a => `<div class="row-card"><div><strong>🧑‍💼 ${a.name}</strong> <span class="badge">الرقم السري: ${a.pin}</span></div><button type="button" class="btn-danger" onclick="window.deleteAssistant('${a.id}')">حذف</button></div>`).join("")
+    : `<div class="empty-msg">لا يوجد مساعدون مسجلون.</div>`;
+}
 window.deleteAssistant = (id) => { state.assistants = state.assistants.filter(a => a.id !== id); saveState(); renderAssistantsAdmin(); };
 
 function markAttendanceByCode(rawCode) {
