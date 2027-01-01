@@ -3,1525 +3,1677 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#1e3a8a">
+<meta name="theme-color" content="#0f2c3f">
 <title>الدراسات في حكاية مع مستر محمد علي عثمان</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-
-<!-- مكتبات QR Code (توليد + قراءة بالكاميرا) -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-
-<!-- Firebase SDK (اختياري للمزامنة السحابية فقط) -->
+<script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <style>
 :root {
-  --bg: #f3f6fc;
+  --bg: #f6f3ec;
   --surface: #ffffff;
-  --surface-alt: #fafcff;
-  --text: #172554;
-  --text-strong: #0f172a;
-  --muted: #64748b;
-  --border: #e2e8f0;
-  --primary: #1d4ed8;
-  --primary-hover: #1e40af;
-  --primary-soft: #eff6ff;
-  --primary-text: #1d4ed8;
-  --heading: #1e3a8a;
-  --success: #16a34a;
-  --warning: #d97706;
-  --danger: #dc2626;
-  --shadow: 0 3px 12px #0000000a;
+  --surface-alt: #fbf9f4;
+  --primary: #0f2c3f;
+  --primary-2: #194563;
+  --accent: #c9973e;
+  --accent-soft: #fdf5e4;
+  --geo: #1f7a5c;
+  --geo-soft: #e8f5f0;
+  --danger: #b9382c;
+  --danger-soft: #fdeeed;
+  --text: #16242f;
+  --muted: #60707d;
+  --border: #e5dfd2;
+  --shadow: 0 6px 20px rgba(15, 44, 63, 0.08);
+  --radius: 16px;
 }
 
 body.dark {
-  --bg: #0b1120;
-  --surface: #111827;
-  --surface-alt: #162033;
-  --text: #e2e8f0;
-  --text-strong: #f8fafc;
-  --muted: #94a3b8;
-  --border: #263349;
-  --primary: #3b82f6;
-  --primary-hover: #2563eb;
-  --primary-soft: #172554;
-  --primary-text: #93c5fd;
-  --heading: #93c5fd;
-  --shadow: 0 4px 16px #00000040;
+  --bg: #0c1720;
+  --surface: #13222f;
+  --surface-alt: #182a39;
+  --primary: #d9a441;
+  --primary-2: #e5b85e;
+  --accent: #d9a441;
+  --accent-soft: #2a2417;
+  --geo: #34a883;
+  --geo-soft: #142c24;
+  --danger: #e26b60;
+  --danger-soft: #311a18;
+  --text: #eef3f7;
+  --muted: #9eb0be;
+  --border: #253848;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', Tahoma, Arial, sans-serif; }
-body { background: var(--bg); color: var(--text); transition: .2s; }
+body { background: var(--bg); color: var(--text); min-height: 100vh; transition: background .2s, color .2s; }
 
 header {
-  background: linear-gradient(135deg, #0f295c, #1d4ed8);
-  color: white; padding: 20px 18px;
-  border-radius: 0 0 22px 22px;
-  box-shadow: 0 5px 18px #0002;
+  background: linear-gradient(135deg, #0f2c3f 0%, #194563 70%, #1f7a5c 100%);
+  color: #fff;
+  padding: 16px 18px;
+  border-bottom: 3px solid var(--accent);
+  position: sticky; top: 0; z-index: 50;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.16);
 }
-.header-content { max-width: 1080px; margin: auto; display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
-.brand-box { display: flex; align-items: center; gap: 14px; }
-.teacher-avatar {
-  width: 66px; height: 66px; border-radius: 50%; object-fit: cover;
-  border: 3px solid rgba(255,255,255,0.85); background: #1e3a8a; flex-shrink: 0;
+.header-inner {
+  max-width: 1050px; margin: auto;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
 }
-header h1 { font-size: 21px; margin-bottom: 3px; }
-header p { font-size: 13px; opacity: .92; }
-.header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-
-.container { max-width: 1080px; margin: 22px auto; padding: 0 15px 60px; }
-.panel { background: var(--surface); border-radius: 18px; padding: 20px; box-shadow: var(--shadow); margin-bottom: 18px; border: 1px solid var(--border); }
-.panel-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
-.panel h2, .panel h3 { color: var(--heading); }
-
-.hero-card {
-  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
-  background: var(--surface-alt); border: 1px solid var(--border);
-  border-radius: 16px; padding: 14px 16px; margin-bottom: 16px;
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-logo {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: rgba(201,151,62,0.2); border: 1.5px solid #d9a441;
+  display: flex; align-items: center; justify-content: center; font-size: 22px;
 }
-.hero-photo {
-  width: 82px; height: 82px; border-radius: 16px; object-fit: cover;
-  border: 2px solid var(--primary); background: var(--primary-soft); flex-shrink: 0;
+.brand h1 { font-size: 17px; font-weight: 800; line-height: 1.3; }
+.brand p { font-size: 12px; opacity: 0.88; color: #f4dfae; }
+.header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.container { max-width: 1050px; margin: 22px auto 90px; padding: 0 16px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 9px 15px; border-radius: 11px; border: 1.5px solid transparent;
+  font-size: 13.5px; font-weight: 700; cursor: pointer; transition: .18s;
+  background: var(--primary); color: #fff; text-decoration: none;
 }
+body.dark .btn { color: #0c1720; }
+.btn:hover { opacity: 0.92; transform: translateY(-1px); }
+.btn-accent { background: var(--accent); color: #0f2c3f; }
+.btn-geo { background: var(--geo); color: #fff; }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-outline { background: transparent; color: var(--text); border-color: var(--border); }
+.btn-outline-light { background: rgba(255,255,255,0.12); color: #fff; border-color: rgba(255,255,255,0.3); padding: 6px 11px; font-size: 12px; }
+.btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
+.btn-block { width: 100%; }
 
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; margin-bottom: 18px; }
-.stat { background: var(--surface); border: 1px solid var(--border); padding: 16px 10px; text-align: center; border-radius: 15px; box-shadow: var(--shadow); }
-.stat strong { display: block; font-size: 23px; color: var(--primary); }
-.stat span { font-size: 12.5px; color: var(--muted); }
-
-.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-.tab-btn { width: auto; padding: 9px 15px; border-radius: 999px; background: var(--surface); color: var(--text); border: 1.5px solid var(--border); font-weight: 700; cursor: pointer; font-size: 13px; }
-.tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-button, .btn {
-  border: none; background: var(--primary); color: white;
-  padding: 10px 16px; border-radius: 10px; cursor: pointer;
-  font-size: 13.5px; font-weight: 700; width: auto; transition: .15s;
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+  margin-bottom: 16px;
 }
-button:hover:not(:disabled), .btn:hover { background: var(--primary-hover); }
-button:disabled { opacity: .55; cursor: not-allowed; }
-.btn-full { width: 100%; }
-.btn-header { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.35); color: #fff; padding: 7px 13px; font-size: 12.5px; }
-.btn-header:hover { background: rgba(255,255,255,0.26); }
-.btn-secondary { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); }
-.btn-secondary:hover { background: var(--border); }
-.btn-success { background: var(--success); }
-.btn-success:hover { background: #15803d; }
-.btn-whatsapp { background: #16a34a; }
-.btn-danger { background: transparent; color: var(--danger); border: 1px solid #fecaca; }
-.btn-danger:hover { background: #fef2f2; }
+.card-click { cursor: pointer; transition: .18s; }
+.card-click:hover { border-color: var(--accent); transform: translateY(-2px); }
 
-input, select, textarea {
-  width: 100%; padding: 10px 13px; border: 1.5px solid var(--border);
-  border-radius: 10px; font-size: 13.5px; background: var(--surface); color: var(--text);
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+
+.page-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 18px;
 }
-textarea { min-height: 110px; resize: vertical; }
+.page-head h2 { font-size: 20px; font-weight: 800; color: var(--primary); }
+.breadcrumb { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+}
+.badge-geo { background: var(--geo-soft); color: var(--geo); }
+.badge-danger { background: var(--danger-soft); color: var(--danger); }
+.badge-accent { background: var(--accent-soft); color: #9a6c16; }
+body.dark .badge-accent { color: #f0c975; }
+.badge-muted { background: var(--surface-alt); color: var(--muted); border: 1px solid var(--border); }
+
 .field { margin-bottom: 12px; }
 .field label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 5px; color: var(--muted); }
-.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+input, select, textarea {
+  width: 100%; padding: 10px 12px; border-radius: 10px;
+  border: 1.5px solid var(--border); background: var(--surface-alt); color: var(--text);
+  font-size: 14px; outline: none; transition: .15s;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+textarea { min-height: 85px; resize: vertical; }
 
-.badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: var(--primary-soft); color: var(--primary-text); }
-.badge-ok { background: #dcfce7; color: #166534; }
-.badge-warn { background: #fef3c7; color: #92400e; }
-.badge-bad { background: #fee2e2; color: #b91c1c; }
+.login-wrap { max-width: 480px; margin: 30px auto; }
+.tabs { display: flex; background: var(--surface-alt); padding: 4px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 16px; gap: 4px; }
+.tab {
+  flex: 1; padding: 9px 6px; border: none; background: transparent; color: var(--muted);
+  font-size: 13px; font-weight: 700; border-radius: 9px; cursor: pointer;
+}
+.tab.active { background: var(--primary); color: #fff; }
+body.dark .tab.active { color: #0c1720; }
 
-.row-card {
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 15px; border-right: 4px solid var(--accent);
+}
+.stat-card .num { font-size: 24px; font-weight: 900; color: var(--primary); }
+.stat-card .lbl { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+.student-row {
   display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
-  background: var(--surface-alt); border: 1px solid var(--border); border-radius: 14px;
-  padding: 13px 15px; margin-bottom: 10px;
+  padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px;
+  background: var(--surface); margin-bottom: 10px; transition: .15s;
 }
-.status-box { background: var(--primary-soft); border: 1px solid #93c5fd; color: var(--primary-text); padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; margin-bottom: 12px; }
-.status-err { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
-.status-ok { background: #f0fdf4; border-color: #86efac; color: #166534; }
+.student-row:hover { border-color: var(--accent); }
+.student-info h4 { font-size: 15px; font-weight: 800; margin-bottom: 3px; }
+.student-meta { font-size: 12px; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-.role-banner {
-  display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
-  background: #fef3c7; border: 1.5px solid #f59e0b; color: #78350f;
-  padding: 12px 16px; border-radius: 14px; margin-bottom: 16px; font-size: 13px; font-weight: 700;
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.chip {
+  padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+  border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer;
+}
+.chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+body.dark .chip.active { color: #0c1720; }
+
+.journey-bar {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  background: var(--accent-soft); border: 1.5px solid var(--accent);
+  border-radius: 14px; padding: 10px; margin-bottom: 16px;
+}
+.journey-step {
+  text-align: center; font-size: 12px; font-weight: 800; padding: 8px;
+  border-radius: 10px; background: var(--surface); cursor: pointer;
 }
 
-.grade-section-card {
-  background: var(--surface-alt); border: 1.5px solid var(--border);
-  border-radius: 14px; padding: 14px; margin-bottom: 14px;
+.id-card {
+  border: 2px solid var(--primary); border-radius: 16px; padding: 18px;
+  background: #fff; color: #0f2c3f; text-align: center; max-width: 380px; margin: 10px auto;
 }
-.grade-section-title {
-  display: flex; justify-content: space-between; align-items: center;
-  padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px dashed var(--border);
-  color: var(--heading); font-weight: 800; font-size: 15px;
+.id-card svg { max-width: 100%; height: auto; margin-top: 8px; }
+
+.bottom-nav {
+  position: fixed; bottom: 0; right: 0; left: 0;
+  background: var(--surface); border-top: 1px solid var(--border);
+  display: flex; justify-content: space-around; padding: 8px 6px; z-index: 40;
+  box-shadow: 0 -4px 16px rgba(0,0,0,0.06);
+}
+.bottom-nav button {
+  flex: 1; background: transparent; border: none; color: var(--muted);
+  font-size: 11.5px; font-weight: 700; display: flex; flex-direction: column;
+  align-items: center; gap: 3px; cursor: pointer; padding: 4px;
+}
+.bottom-nav button.active { color: var(--primary); }
+
+.print-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+@media print {
+  header, .bottom-nav, .no-print { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  .container { margin: 0 !important; padding: 0 !important; max-width: 100% !important; }
+  .id-card { break-inside: avoid; margin: 0 !important; max-width: 100% !important; border: 1.5px solid #000; }
 }
 
-.qr-box { display: inline-flex; flex-direction: column; align-items: center; gap: 10px; background: #fff; padding: 18px; border-radius: 16px; border: 2px dashed var(--primary); color: #0f172a; }
-#qrReader { width: 100%; max-width: 380px; margin: 12px auto; border-radius: 14px; overflow: hidden; }
-.empty-msg { text-align: center; color: var(--muted); padding: 20px 10px; font-size: 13.5px; }
+.toast {
+  position: fixed; top: 82px; left: 50%; transform: translateX(-50%);
+  background: #0f2c3f; color: #fff; padding: 10px 20px; border-radius: 999px;
+  font-size: 13px; font-weight: 700; z-index: 999; display: none;
+  border: 1.5px solid var(--accent); box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+}
+.toast.show { display: block; }
+
+.alert-box {
+  padding: 12px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; margin-bottom: 12px;
+}
+.alert-warn { background: var(--accent-soft); color: #8c6212; border: 1px solid var(--accent); }
+.alert-geo { background: var(--geo-soft); color: var(--geo); border: 1px solid var(--geo); }
+.alert-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); }
+
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none;
+  align-items: center; justify-content: center; z-index: 100; padding: 16px;
+}
+.modal-backdrop.show { display: flex; }
+.modal {
+  background: var(--surface); border-radius: 18px; padding: 20px;
+  max-width: 480px; width: 100%; max-height: 90vh; overflow-y: auto;
+  border: 1px solid var(--border); box-shadow: 0 16px 40px rgba(0,0,0,0.3);
+}
 .hidden { display: none !important; }
 
-.code-box {
-  background: #0f172a; color: #e2e8f0; border-radius: 12px; padding: 12px 14px;
-  font-family: Consolas, monospace; font-size: 12.5px; white-space: pre-wrap; direction: ltr; text-align: left;
-  margin-bottom: 10px; overflow-x: auto;
-}
-.exam-q-card {
-  background: var(--surface-alt); border: 1px solid var(--border); border-radius: 14px;
-  padding: 14px; margin-bottom: 12px;
-}
-.exam-opt {
-  display: flex; align-items: center; gap: 8px; padding: 8px 12px;
-  border: 1px solid var(--border); border-radius: 10px; margin-top: 6px; cursor: pointer;
-}
-
-.report-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
-.report-table th, .report-table td { border: 1px solid #cbd5e1; padding: 9px 10px; text-align: right; }
-.report-table th { background: #eff6ff; color: #1e3a8a; font-weight: 800; }
-
-.print-card-wrap {
-  background: #fff; color: #0f172a; border: 2px solid #1d4ed8;
-  border-radius: 18px; padding: 20px; max-width: 420px; margin: 14px auto; text-align: center;
-}
-.print-card-header {
-  display: flex; align-items: center; gap: 12px; text-align: right;
-  border-bottom: 1.5px dashed #cbd5e1; padding-bottom: 12px; margin-bottom: 14px;
-}
-.print-card-header img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid #1d4ed8; }
-.report-print-sheet { background: #fff; color: #0f172a; padding: 20px; border-radius: 14px; border: 1px solid #cbd5e1; }
-
-@media print {
-  body * { visibility: hidden; }
-  .printing-card #printCardModal, .printing-card #printCardModal * { visibility: visible; }
-  .printing-card #printCardModal { position: fixed; inset: 0; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  .printing-report #reportPrintArea, .printing-report #reportPrintArea * { visibility: visible; }
-  .printing-report #reportPrintArea { position: fixed; inset: 0; background: #fff; padding: 24px; overflow: auto; }
-  .printing-daily #dailyGeneralReportArea, .printing-daily #dailyGeneralReportArea * { visibility: visible; }
-  .printing-daily #dailyGeneralReportArea { position: fixed; inset: 0; background: #fff; padding: 24px; overflow: auto; }
-  .no-print { display: none !important; }
+.update-banner {
+  position: fixed; bottom: 72px; left: 16px; right: 16px; z-index: 90;
+  max-width: 680px; margin: 0 auto;
+  background: #0f2c3f; color: #fff; border: 2px solid var(--accent);
+  border-radius: 14px; padding: 12px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.3);
 }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="header-content">
-    <div class="brand-box">
-      <img id="headerTeacherImg" class="teacher-avatar" alt="مستر محمد علي عثمان" src="">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-logo" id="brandLogoBox">🧭</div>
       <div>
-        <h1>الدراسات في حكاية مع مستر محمد علي عثمان</h1>
-        <p id="headerSub">دخول موحد بالكود (مدير • مساعد • طالب) • من رابعة ابتدائي إلى أولى ثانوي</p>
+        <h1>الدراسات في حكاية</h1>
+        <p>مع مستر محمد علي عثمان</p>
       </div>
     </div>
-    <div class="header-actions">
-      <span id="cloudStatusBadge" class="badge" style="background:rgba(255,255,255,0.18); color:#fff; border:1px solid rgba(255,255,255,0.35);">وضع محلي (Local)</span>
-      <button type="button" class="btn-header" id="themeBtn">الوضع الليلي</button>
-      <button type="button" class="btn-header hidden" id="logoutBtn">خروج</button>
+    <div class="header-actions" id="headerActions">
+      <button class="btn btn-outline-light" onclick="toggleTheme()" id="themeBtn">🌙 وضع ليلي</button>
     </div>
   </div>
 </header>
 
-<main class="container">
-  <div id="globalMsg" class="status-box hidden"></div>
+<div id="toast" class="toast"></div>
+<div id="updateBanner" class="update-banner hidden">
+  <div><b>🔄 تم تحديث المنصة</b><div style="font-size:12px;color:#f4dfae;">يوجد تحديث جديد من الإدارة. حدّث الصفحة لعرض أحدث البيانات.</div></div>
+  <div style="display:flex;gap:8px;">
+    <button class="btn btn-accent btn-sm" onclick="location.reload()">تحديث الآن</button>
+    <button class="btn btn-outline-light btn-sm" onclick="dismissUpdateBanner()">لاحقًا</button>
+  </div>
+</div>
+<main class="container" id="app"></main>
+<nav class="bottom-nav hidden" id="studentBottomNav"></nav>
 
-  <!-- 1) واجهة دخول واحدة بخانة كود واحدة (مدير / مساعد / طالب) -->
-  <section id="authView" class="panel" style="max-width:500px; margin:26px auto;">
-    <div class="hero-card">
-      <img id="heroTeacherImg" class="hero-photo" alt="مستر محمد علي عثمان" src="">
-      <div>
-        <h2 style="font-size:17px; margin-bottom:3px;">أهلاً بكم في الدراسات في حكاية</h2>
-        <p style="font-size:13px; color:var(--muted);">مع مستر محمد علي عثمان — اكتب الكود أو كلمة السر الخاصة بك في الخانة بالأسفل للدخول مباشرة على وضعك (مدير / مساعد / طالب).</p>
-      </div>
-    </div>
-
-    <div class="field">
-      <label>الكود / كلمة السر</label>
-      <div style="display:flex; gap:8px;">
-        <input type="password" id="unifiedCodeInput" placeholder="اكتب كود الطالب أو الرقم السري للمساعد أو كلمة سر المدير..." autocomplete="off">
-        <button type="button" class="btn-secondary" id="toggleCodeVisibilityBtn" title="إظهار / إخفاء الكود">👁️</button>
-      </div>
-    </div>
-    <button type="button" class="btn-full" id="unifiedLoginBtn">دخول</button>
-
-    <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); font-size:12.5px; color:var(--muted);">
-      أكواد تجريبية للمعاينة:
-      <button type="button" class="btn-secondary" style="padding:4px 10px; font-size:12px;" onclick="window.quickCode('HKA-101')">طالب HKA-101</button>
-      <button type="button" class="btn-secondary" style="padding:4px 10px; font-size:12px;" onclick="window.quickCode('5555')">مساعد 5555</button>
-    </div>
-  </section>
-
-  <!-- 2) لوحة الطالب / ولي الأمر -->
-  <section id="studentView" class="hidden">
-    <div class="panel">
-      <div class="panel-header">
-        <div>
-          <h2 id="stNameTitle">أهلاً بك</h2>
-          <p style="font-size:13px; color:var(--muted);" id="stGroupInfo">المجموعة: -</p>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn-secondary" id="stPrintCardBtn">🖨️ طباعة الكارت</button>
-          <a id="stWhatsappGroupBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp hidden">💬 جروب الواتساب</a>
-        </div>
-      </div>
-
-      <div class="stats">
-        <div class="stat"><strong id="stPresentCount">0</strong><span>حصص الحضور (الشهر)</span></div>
-        <div class="stat"><strong id="stLateCount">0</strong><span>تأخير / بعذر</span></div>
-        <div class="stat"><strong id="stExamsCount">0</strong><span>الامتحانات المرصودة</span></div>
-        <div class="stat"><strong id="stBookletsCount">0</strong><span>المذكرات المدفوعة</span></div>
-      </div>
-
-      <div style="text-align:center; margin:16px 0;">
-        <div class="qr-box">
-          <div id="studentQrContainer"></div>
-          <strong id="stCodeText" style="font-size:14px;">الكود: -</strong>
-          <button type="button" class="btn-secondary" id="downloadQrBtn" style="padding:6px 12px; font-size:12px;">⬇️ تحميل الباركود</button>
-          <span style="font-size:12px; color:#64748b;">اطبع هذا الباركود المستطيل وألصقه على المذكرة الخاصة بك أو اعرضه عند دخول الدرس</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="panel">
-      <div class="panel-header"><h3>💰 سجل المدفوعات (اشتراك الشهر والمذكرات)</h3></div>
-      <div id="stPaymentsList"></div>
-    </div>
-    <div class="panel">
-      <div class="panel-header"><h3>📚 مذكرات وملفات PDF الشرح</h3></div>
-      <div id="stPdfsList"></div>
-    </div>
-    <div class="panel">
-      <div class="panel-header"><h3>🎥 فيديوهات الشرح (يوتيوب / جوجل درايف)</h3></div>
-      <div id="stVideosList"></div>
-    </div>
-    <div class="panel">
-      <div class="panel-header"><h3>📝 امتحانات المجموعة التفاعلية</h3></div>
-      <div id="stExamsInteractiveList"></div>
-    </div>
-    <div class="panel">
-      <div class="panel-header"><h3>📅 سجل الحضور الشهري</h3></div>
-      <div id="stAttendanceList"></div>
-    </div>
-    <div class="panel">
-      <div class="panel-header"><h3>🏆 درجات الامتحانات</h3></div>
-      <div id="stExamsList"></div>
-    </div>
-  </section>
-
-  <!-- 3) لوحة المعلم (المدير) / المساعد -->
-  <section id="adminView" class="hidden">
-    <div id="assistantRestrictionBanner" class="role-banner hidden">
-      <div>
-        🧑‍💼 أنت مسجل الدخول بصفة <strong>مساعد / سكرتير (Assistant): <span id="activeAssistantNameSpan">-</span></strong><br>
-        <span style="font-weight:600; font-size:12px;">صلاحياتك: تسجيل الحضور والغياب، تأكيد دفع الشهر والمذكرات، إضافة الطلاب، والتواصل مع أولياء الأمور (تم إخفاء إجماليات الأموال والملاحظات الشخصية للمعلم).</span>
-      </div>
-    </div>
-
-    <div class="panel admin-only" id="teacherPhotoPanel">
-      <div class="panel-header"><h3>🖼️ صورة واجهة المنصة (مستر محمد علي عثمان)</h3></div>
-      <div class="form-grid" style="align-items:end;">
-        <div class="field"><label>رفع صورة المستر من الجهاز</label><input type="file" id="teacherPhotoFile" accept="image/*"></div>
-        <div class="field"><label>أو رابط صورة مباشر (اختياري)</label><input type="url" id="teacherPhotoUrl" placeholder="https://example.com/teacher.jpg"></div>
-        <div class="field" style="display:flex; gap:8px;">
-          <button type="button" class="btn-success" id="saveTeacherPhotoBtn">حفظ الصورة</button>
-          <button type="button" class="btn-secondary" id="resetTeacherPhotoBtn">افتراضي</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="tabs">
-      <button type="button" class="tab-btn active" data-admin-tab="scan">📷 سكان الحضور</button>
-      <button type="button" class="tab-btn" data-admin-tab="dailyReport">📋 التقرير اليومي (24 ساعة)</button>
-      <button type="button" class="tab-btn" data-admin-tab="students">👥 الطلاب (حسب الصف والمجموعة)</button>
-      <button type="button" class="tab-btn admin-only" data-admin-tab="groups">🗂️ الصفوف والمجموعات</button>
-      <button type="button" class="tab-btn admin-only" data-admin-tab="exams">🧩 استرداد امتحان بشفرة GSON</button>
-      <button type="button" class="tab-btn admin-only" data-admin-tab="content">📚 PDF الشرح والفيديوهات</button>
-      <button type="button" class="tab-btn admin-only" data-admin-tab="staffMgmt">🧑‍💼 المساعدين وكود المدير</button>
-    </div>
-
-    <!-- السكان -->
-    <div id="adminTabScan" class="panel">
-      <div class="panel-header">
-        <h3>📷 تسجيل الحضور بالمسح الضوئي (QR)</h3>
-        <div style="display:flex; gap:8px;">
-          <button type="button" class="btn-success" id="startScanBtn">تشغيل الكاميرا</button>
-          <button type="button" class="btn-secondary hidden" id="stopScanBtn">إيقاف</button>
-        </div>
-      </div>
-      <div class="form-grid" style="margin-bottom:12px;">
-        <div class="field">
-          <label>الحالة عند المسح</label>
-          <select id="scanStatusSelect">
-            <option value="present">حاضر ✅</option>
-            <option value="late">متأخر ⏰</option>
-            <option value="excused">غائب بعذر 📝</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>تسجيل يدوي بالكود</label>
-          <div style="display:flex; gap:6px;">
-            <input type="text" id="manualCodeInput" placeholder="اكتب كود الطالب...">
-            <button type="button" id="manualCheckInBtn">تسجيل</button>
-          </div>
-        </div>
-      </div>
-      <div id="qrReader"></div>
-      <div id="scanResultBox" class="status-box hidden"></div>
-    </div>
-
-    <!-- التقرير اليومي 24 ساعة -->
-    <div id="adminTabDailyReport" class="hidden">
-      <div class="panel" id="dailyGeneralReportArea">
-        <div class="panel-header">
-          <div>
-            <h3>📋 التقرير اليومي للمنصة — آخر 24 ساعة</h3>
-            <p style="font-size:12.5px; color:var(--muted);" id="dailyGeneralMeta">يعرض الحضور والغياب وحالة الدفع خلال آخر 24 ساعة.</p>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
-            <select id="dailyReportGradeSelect" style="width:auto;"></select>
-            <select id="dailyReportScopeSelect" style="width:auto;"><option value="all">كل المجموعات</option></select>
-            <button type="button" class="btn-success" id="refreshDailyGeneralBtn">🔄 تحديث</button>
-            <button type="button" class="btn-secondary" id="printDailyGeneralBtn">🖨️ طباعة / PDF</button>
-            <button type="button" class="btn-whatsapp" id="sendAllParentsBatchBtn">📲 إرسال لأولياء الأمور</button>
-          </div>
-        </div>
-
-        <div id="batchParentsDrawer" class="panel hidden no-print" style="background:var(--surface-alt); border:1.5px solid #16a34a;">
-          <div class="panel-header">
-            <h4 style="color:#166534;">📲 الإرسال السريع لأولياء الأمور دفعة واحدة</h4>
-            <button type="button" class="btn-secondary" id="closeBatchDrawerBtn" style="padding:5px 10px; font-size:12px;">إغلاق</button>
-          </div>
-          <div class="form-grid" style="margin-bottom:10px;">
-            <div class="field">
-              <label>نوع الرسالة الموحدة</label>
-              <select id="batchMessageTypeSelect">
-                <option value="absent">⚠️ تنبيه غياب اليوم (للغائبين فقط)</option>
-                <option value="unpaid">💰 تذكير بسداد الشهر / المذكرات</option>
-                <option value="general">📊 تقرير متابعة عام</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>نص إضافي مخصص (اختياري)</label>
-              <input type="text" id="batchCustomNoteInput" placeholder="مثال: الحصة القادمة امتحان شامل">
-            </div>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-            <button type="button" class="btn-whatsapp" id="buildBatchLinksBtn">تجهيز قائمة الإرسال</button>
-            <button type="button" class="btn-secondary" id="copyFullBatchReportBtn">📋 نسخ الرسائل</button>
-            <button type="button" class="btn-secondary" id="openNextParentWaBtn">🚀 فتح واتساب التالي</button>
-          </div>
-          <div id="batchParentsQueueList"></div>
-        </div>
-        <div id="dailyGeneralOutputBox" class="report-print-sheet"></div>
-      </div>
-    </div>
-
-    <!-- الطلاب (مفصولين حسب الصف والمجموعة) -->
-    <div id="adminTabStudents" class="hidden">
-      <div class="panel">
-        <div class="panel-header"><h3>➕ إضافة طالب جديد (اختيار الصف ثم المجموعة)</h3></div>
-        <div class="form-grid">
-          <div class="field"><label>اسم الطالب</label><input type="text" id="newStName" placeholder="الاسم الثلاثي"></div>
-          <div class="field"><label>رقم الطالب</label><input type="text" id="newStPhone" placeholder="010XXXXXXXX"></div>
-          <div class="field"><label>رقم ولي الأمر</label><input type="text" id="newStParentPhone" placeholder="2010XXXXXXXX"></div>
-          <div class="field"><label>الصف الدراسي</label><select id="newStGrade"></select></div>
-          <div class="field"><label>المجموعة (مفصولة حسب الصف)</label><select id="newStGroup"></select></div>
-        </div>
-        <button type="button" class="btn-success" id="addStudentBtn">توليد الكود وحفظ الطالب</button>
-      </div>
-
-      <div class="panel">
-        <div class="panel-header">
-          <h3>👥 قائمة الطلاب (<span id="studentsCountSpan">0</span>)</h3>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <select id="filterGradeSelect" style="width:auto;"></select>
-            <select id="filterGroupSelect" style="width:auto;"></select>
-            <input type="search" id="searchStudentInput" placeholder="بحث بالاسم أو الكود..." style="width:180px;">
-          </div>
-        </div>
-        <div id="studentsListContainer"></div>
-      </div>
-
-      <div id="studentDetailPanel" class="panel hidden" style="border:2px solid var(--primary);">
-        <div class="panel-header">
-          <h3 id="dtName">ملف الطالب</h3>
-          <div style="display:flex; gap:8px;">
-            <button type="button" class="btn-secondary" id="dtPrintCardBtn">🖨️ طباعة كارت الطالب</button>
-            <button type="button" class="btn-secondary" id="closeDetailBtn">إغلاق الملف</button>
-          </div>
-        </div>
-        <div class="stats">
-          <div class="stat"><strong id="dtPresent">0</strong><span>حضور الشهر</span></div>
-          <div class="stat"><strong id="dtLate">0</strong><span>تأخير / بعذر</span></div>
-          <div class="stat"><strong id="dtExamsCount">0</strong><span>امتحانات</span></div>
-          <div class="stat"><strong id="dtBookletsPaidCount">0</strong><span>مذكرات مدفوعة</span></div>
-        </div>
-        <div class="form-grid">
-          <div class="field">
-            <label>حالة اشتراك الشهر</label>
-            <select id="dtFeeStatus">
-              <option value="مدفوع ✅">مدفوع ✅</option>
-              <option value="متبقي ⏳">متبقي ⏳</option>
-              <option value="معفي 🌟">معفي 🌟</option>
-            </select>
-          </div>
-          <div class="field"><label>نقل إلى مجموعة</label><select id="dtGroupSelect"></select></div>
-        </div>
-        <div style="border-top:1px solid var(--border); padding-top:14px; margin-bottom:14px;">
-          <h4 style="margin-bottom:8px;">💰 تأكيد دفع (اشتراك شهر أو مذكرة)</h4>
-          <div class="form-grid">
-            <div class="field">
-              <label>نوع الدفع</label>
-              <select id="payTypeSelect">
-                <option value="month">فلوس شهر 📅</option>
-                <option value="booklet">فلوس مذكرة 📖</option>
-              </select>
-            </div>
-            <div class="field"><label>البيان</label><input type="text" id="payTitleInput" placeholder="مذكرة الدرس الأول"></div>
-            <div class="field admin-only" id="payAmountFieldWrap"><label>المبلغ (ج.م) — للمدير فقط</label><input type="number" id="payAmountInput" placeholder="50"></div>
-          </div>
-          <button type="button" class="btn-success" id="addPaymentBtn">✅ تعليم أنه دفع وحفظ الدفعة</button>
-          <div id="dtPaymentsList" style="margin-top:10px;"></div>
-        </div>
-        <div class="field admin-only" id="teacherNotesFieldWrap">
-          <label>🔒 ملاحظات المعلم الشخصية والسرية (مخفية تماماً عن المساعد)</label>
-          <textarea id="dtTeacherNotes" placeholder="ملاحظات خاصة بالمعلم..."></textarea>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
-          <button type="button" class="btn-success" id="saveStudentMetaBtn">حفظ الحالة</button>
-          <button type="button" class="btn-whatsapp" id="sendParentWaBtn">💬 إرسال تقرير لولي الأمر</button>
-          <button type="button" class="btn-secondary" id="sendParentAbsenceWaBtn">⚠️ تنبيه غياب</button>
-        </div>
-        <div style="border-top:1px solid var(--border); padding-top:14px; margin-bottom:14px;">
-          <h4 style="margin-bottom:8px;">➕ رصد درجة امتحان للطالب</h4>
-          <div class="form-grid">
-            <div class="field"><label>اسم الامتحان</label><input type="text" id="newExamTitle" placeholder="امتحان شهر أكتوبر"></div>
-            <div class="field"><label>الدرجة</label><input type="number" id="newExamScore" placeholder="18"></div>
-            <div class="field"><label>من كم؟</label><input type="number" id="newExamTotal" value="20"></div>
-          </div>
-          <button type="button" id="addExamScoreBtn">حفظ الدرجة</button>
-        </div>
-        <div id="dtExamsList" style="margin-bottom:14px;"></div>
-        <div id="dtAttendanceList"></div>
-      </div>
-    </div>
-
-    <!-- الصفوف والمجموعات (بدون خانة قاعة — اسم المجموعة والصف فقط) -->
-    <div id="adminTabGroups" class="hidden">
-      <div class="panel">
-        <div class="panel-header"><h3>➕ إضافة مجموعة جديدة</h3></div>
-        <div class="form-grid">
-          <div class="field"><label>اسم المجموعة</label><input type="text" id="newGrpName" placeholder="مثال: السبت والثلاثاء - 4 عصراً"></div>
-          <div class="field"><label>الصف الدراسي</label><select id="newGrpGrade"></select></div>
-          <div class="field"><label>رابط جروب الواتساب (اختياري)</label><input type="url" id="newGrpWa" placeholder="https://chat.whatsapp.com/..."></div>
-        </div>
-        <button type="button" class="btn-success" id="addGroupBtn">إضافة المجموعة</button>
-      </div>
-      <div class="panel">
-        <div class="panel-header">
-          <h3>🗂️ المجموعات مقسمة حسب الصفوف</h3>
-          <select id="manageGroupsGradeFilter" style="width:auto;"></select>
-        </div>
-        <div id="groupsListContainer"></div>
-      </div>
-      <div class="panel" id="reportPrintArea">
-        <div class="panel-header">
-          <div><h3>📊 تقرير المجموعة — آخر 24 ساعة</h3><p style="font-size:12.5px; color:var(--muted);" id="reportMetaText">اختر مجموعة.</p></div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
-            <select id="reportGroupSelect" style="width:auto;"></select>
-            <button type="button" id="generateReportBtn">توليد التقرير</button>
-            <button type="button" class="btn-secondary" id="printReportBtn">🖨️ طباعة</button>
-            <button type="button" class="btn-whatsapp" id="sendAbsentBatchWaBtn">📤 إرسال غياب المجموعة</button>
-          </div>
-        </div>
-        <div id="reportOutputBox" class="report-print-sheet"><div class="empty-msg">اضغط «توليد التقرير».</div></div>
-      </div>
-    </div>
-
-    <!-- امتحانات GSON -->
-    <div id="adminTabExams" class="hidden">
-      <div class="panel">
-        <div class="panel-header"><h3>🧩 استرداد امتحان بشفرة GSON</h3></div>
-        <div class="form-grid">
-          <div class="field"><label>عنوان الامتحان</label><input type="text" id="codeExamTitle" placeholder="امتحان الوحدة الأولى"></div>
-          <div class="field"><label>المجموعة المستهدفة</label><select id="codeExamGroup"></select></div>
-        </div>
-        <div class="field">
-          <label>الصق شفرة GSON / JSON هنا:</label>
-          <textarea id="codeExamInput" dir="ltr" style="font-family:Consolas, monospace;"></textarea>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-          <button type="button" class="btn-success" id="importCodeExamBtn">⚡ استرداد الامتحان فوراً</button>
-          <button type="button" class="btn-secondary" id="fillSampleCodeBtn">إدراج مثال شفرة GSON</button>
-        </div>
-      </div>
-      <div class="panel"><div class="panel-header"><h3>📋 الامتحانات المستردة</h3></div><div id="adminCodeExamsList"></div></div>
-    </div>
-
-    <!-- PDF والفيديوهات -->
-    <div id="adminTabContent" class="hidden">
-      <div class="panel">
-        <div class="panel-header"><h3>📚 رفع مذكرة أو ملف PDF شرح</h3></div>
-        <div class="form-grid">
-          <div class="field"><label>المجموعة</label><select id="pdfGroupSelect"></select></div>
-          <div class="field"><label>عنوان المذكرة</label><input type="text" id="pdfTitleInput" placeholder="مذكرة الدرس الأول"></div>
-          <div class="field"><label>ملف PDF من الجهاز</label><input type="file" id="pdfFileInput" accept="application/pdf,.pdf"></div>
-          <div class="field"><label>أو رابط PDF / جوجل درايف</label><input type="url" id="pdfUrlInput" placeholder="https://drive.google.com/file/d/..."></div>
-        </div>
-        <button type="button" class="btn-success" id="addPdfBtn">📤 رفع وإتاحة ملف الـ PDF</button>
-      </div>
-      <div class="panel"><div class="panel-header"><h3>📂 مكتبة مذكرات PDF</h3></div><div id="adminPdfsList"></div></div>
-      <div class="panel">
-        <div class="panel-header"><h3>🎥 إضافة فيديو شرح</h3></div>
-        <div class="form-grid">
-          <div class="field"><label>المجموعة</label><select id="videoGroupSelect"></select></div>
-          <div class="field"><label>عنوان الفيديو</label><input type="text" id="videoTitleInput" placeholder="شرح الدرس الأول"></div>
-          <div class="field"><label>رابط يوتيوب أو جوجل درايف</label><input type="url" id="videoUrlInput" placeholder="https://youtu.be/..."></div>
-        </div>
-        <button type="button" class="btn-success" id="addVideoBtn">🎬 إضافة فيديو الشرح</button>
-      </div>
-      <div class="panel"><div class="panel-header"><h3>🎬 مكتبة الفيديوهات</h3></div><div id="adminVideosList"></div></div>
-    </div>
-
-    <!-- المساعدين وكود المدير والمزامنة -->
-    <div id="adminTabStaffMgmt" class="hidden">
-      <div class="panel">
-        <div class="panel-header"><h3>👑 تغيير كود / كلمة سر دخول المدير</h3></div>
-        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">هذا الكود هو ما تكتبه في شاشة الدخول الوحيدة للدخول مباشرة إلى وضع المدير.</p>
-        <div class="form-grid" style="align-items:end;">
-          <div class="field"><label>كود المدير الجديد</label><input type="password" id="adminCodeSettingInput" placeholder="اكتب كود المدير الجديد"></div>
-          <div class="field"><button type="button" class="btn-success" id="saveAdminCodeBtn">💾 حفظ كود المدير</button></div>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-header"><h3>🧑‍💼 إضافة سكرتير / مساعد (Assistant)</h3></div>
-        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">اكتب اسم المساعد والرقم السري الخاص به؛ عندما يكتبه في خانة الكود الرئيسية سيدخل مباشرة على وضع المساعد.</p>
-        <div class="form-grid">
-          <div class="field"><label>اسم المساعد / السكرتير</label><input type="text" id="newAstName" placeholder="أ. محمود (السكرتير)"></div>
-          <div class="field"><label>الرقم السري للمساعد (الكود)</label><input type="text" id="newAstPin" placeholder="5566"></div>
-        </div>
-        <button type="button" class="btn-success" id="addAssistantBtn">➕ إضافة المساعد</button>
-      </div>
-      <div class="panel"><div class="panel-header"><h3>📋 قائمة المساعدين المسجلين</h3></div><div id="assistantsListContainer"></div></div>
-
-      <div class="panel" id="firebaseConfigPanel">
-        <div class="panel-header">
-          <h3>🔥 ربط Firestore (اختياري للمزامنة السحابية بين الأجهزة)</h3>
-        </div>
-        <div class="field">
-          <label>لصق firebaseConfig كاملاً (JSON أو JS object)</label>
-          <textarea id="firebaseConfigPaste" dir="ltr" style="font-family:Consolas, monospace; min-height:110px;" placeholder='{
-  "apiKey": "...",
-  "projectId": "your-project-id"
-}'></textarea>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn-success" id="saveFirebaseConfigBtn">💾 حفظ وتفعيل</button>
-          <button type="button" class="btn-secondary" id="clearFirebaseConfigBtn">إزالة الربط</button>
-          <button type="button" class="btn-secondary" id="syncToCloudBtn">☁️ مزامنة الآن</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- معاينة وطباعة كارت الطالب -->
-  <section id="printCardModal" class="panel hidden" style="border:2px solid var(--primary);">
-    <div class="panel-header no-print">
-      <h3>🖨️ كارت الطالب للطباعة</h3>
-      <button type="button" class="btn-secondary" id="closePrintModalBtn">إغلاق</button>
-    </div>
-    <div class="print-card-wrap">
-      <div class="print-card-header">
-        <img id="cardTeacherImg" alt="مستر محمد علي عثمان" src="">
-        <div>
-          <strong style="font-size:15px; display:block;">الدراسات في حكاية</strong>
-          <span style="font-size:12px; color:#475569;">مع مستر محمد علي عثمان</span>
-        </div>
-      </div>
-      <h3 id="cardStudentName" style="color:#0f172a; margin-bottom:4px;">-</h3>
-      <p id="cardStudentGroup" style="font-size:13px; color:#475569; margin-bottom:12px;">-</p>
-      <div id="cardQrBox" style="display:inline-block; padding:10px; background:#fff; border:1px solid #cbd5e1; border-radius:12px;"></div>
-      <div id="cardStudentCode" style="margin-top:10px; font-weight:800; font-size:16px; color:#1d4ed8;">-</div>
-    </div>
-    <div style="text-align:center;" class="no-print">
-      <button type="button" class="btn-success" id="triggerPrintCardBtn">🖨️ طباعة الآن</button>
-    </div>
-  </section>
-</main>
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modalContent"></div>
+</div>
 
 <script>
-const STORAGE_KEY = "aldarasat_hikaya_platform_v7";
-const PHOTO_KEY = "aldarasat_teacher_photo_v1";
-const FIREBASE_CFG_KEY = "aldarasat_firebase_config_v1";
+const STORAGE_KEY = "dirasat_hekaya_v1";
+const THEME_KEY = "dirasat_hekaya_theme";
+const BARCODE_HEADER = "مستر م. محمد علي";
+
 const GRADES = [
-  "رابعة ابتدائي",
-  "خامسة ابتدائي",
-  "سادسة ابتدائي",
-  "أولى إعدادي",
-  "تانية إعدادي",
-  "تالتة إعدادي",
-  "أولى ثانوي"
+  { id: "g4", name: "رابعة ابتدائي", icon: "🌱" },
+  { id: "g5", name: "خامسة ابتدائي", icon: "🗺️" },
+  { id: "g6", name: "سادسة ابتدائي", icon: "🏛️" },
+  { id: "g7", name: "أولى إعدادي", icon: "🧭" },
+  { id: "g8", name: "تانية إعدادي", icon: "🌍" },
+  { id: "g9", name: "تالتة إعدادي", icon: "📜" },
+  { id: "g10", name: "أولى ثانوي", icon: "⚔️" }
 ];
 
-const $ = (id) => document.getElementById(id);
-const currentMonthStr = () => new Date().toISOString().slice(0, 7);
-const todayStr = () => new Date().toISOString().slice(0, 10);
+function todayStr() { return new Date().toISOString().slice(0, 10); }
+function currentMonthStr() { return todayStr().slice(0, 7); }
+function timeNowStr() { return new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }); }
 
-function defaultTeacherAvatar() {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
-    <rect width="160" height="160" rx="28" fill="#1d4ed8"/>
-    <circle cx="80" cy="60" r="28" fill="#eff6ff"/>
-    <path d="M30 138c6-26 26-40 50-40s44 14 50 40" fill="#eff6ff"/>
-    <text x="80" y="152" text-anchor="middle" font-size="13" fill="#fff" font-family="Arial">م. محمد علي</text>
-  </svg>`;
-  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
-}
-
-function applyTeacherPhoto(src) {
-  const finalSrc = src || defaultTeacherAvatar();
-  $("headerTeacherImg").src = finalSrc;
-  $("heroTeacherImg").src = finalSrc;
-  $("cardTeacherImg").src = finalSrc;
-}
-
-function defaultState() {
-  const now = Date.now();
-  const m = currentMonthStr();
+function defaultDB() {
   return {
-    adminCode: "122006moh",
-    assistants: [{ id: "ast1", name: "السكرتير المساعد (تجريبي)", pin: "5555" }],
+    platformLogo: "",
+    securityMeta: {
+      adminGateTapCount: 0,
+      adminFailedAttempts: 0,
+      adminLockUntil: 0,
+      adminPassChangedAt: ""
+    },
+    staff: [
+      { id: "admin", name: "مستر محمد علي عثمان", code: "admin", passHash: "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4", role: "admin", grades: GRADES.map(g => g.id), active: true },
+      { id: "sec1", name: "السكرتارية (أحمد)", code: "sec1", passHash: "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4", role: "secretary", grades: GRADES.map(g => g.id), active: true }
+    ],
     groups: [
-      { id: "g4_1", name: "السبت والثلاثاء - 4 عصراً", grade: "رابعة ابتدائي", whatsappLink: "" },
-      { id: "g5_1", name: "الأحد والأربعاء - 4 عصراً", grade: "خامسة ابتدائي", whatsappLink: "" },
-      { id: "g6_1", name: "الاثنين والخميس - 4 عصراً", grade: "سادسة ابتدائي", whatsappLink: "" },
-      { id: "g7_1", name: "السبت والثلاثاء - 6 مساءً", grade: "أولى إعدادي", whatsappLink: "" },
-      { id: "g8_1", name: "الأحد والأربعاء - 6 مساءً", grade: "تانية إعدادي", whatsappLink: "" },
-      { id: "g9_1", name: "الاثنين والخميس - 6 مساءً", grade: "تالتة إعدادي", whatsappLink: "" },
-      { id: "g10_1", name: "السبت والثلاثاء - 8 مساءً", grade: "أولى ثانوي", whatsappLink: "" }
+      { id: "grp_g4_1", gradeId: "g4", name: "مجموعة السبت والثلاثاء 4 م", schedule: "السبت والثلاثاء - 4:00 م", place: "السنتر الرئيسي", waLink: "" },
+      { id: "grp_g7_1", gradeId: "g7", name: "مجموعة الأحد والأربعاء 6 م", schedule: "الأحد والأربعاء - 6:00 م", place: "السنتر الرئيسي", waLink: "" },
+      { id: "grp_g10_1", gradeId: "g10", name: "مجموعة الاثنين والخميس 5 م", schedule: "الاثنين والخميس - 5:00 م", place: "السنتر الرئيسي", waLink: "" }
     ],
-    students: [
-      { id: "s1", name: "أحمد محمود", phone: "01011112222", code: "HKA-101", parentPhone: "201000000000", groupId: "g7_1", feeStatus: "مدفوع ✅", teacherNotes: "ملتزم وممتاز" },
-      { id: "s2", name: "سارة حسن", phone: "01033334444", code: "HKA-102", parentPhone: "201000000001", groupId: "g4_1", feeStatus: "متبقي ⏳", teacherNotes: "تحتاج مراجعة على الوحدة الأولى" },
-      { id: "s3", name: "كريم سمير", phone: "01055556666", code: "HKA-103", parentPhone: "201000000002", groupId: "g10_1", feeStatus: "مدفوع ✅", teacherNotes: "" }
-    ],
-    attendance: [
-      { studentId: "s1", groupId: "g7_1", date: todayStr(), status: "present", timestamp: now - 3600000 },
-      { studentId: "s3", groupId: "g10_1", date: `${m}-06`, status: "present", timestamp: now - 86400000 * 5 }
-    ],
-    payments: [
-      { id: "p1", studentId: "s1", groupId: "g7_1", type: "month", title: "اشتراك الشهر", amount: 150, date: todayStr(), timestamp: now - 1800000, recordedBy: "المدير" },
-      { id: "p2", studentId: "s1", groupId: "g7_1", type: "booklet", title: "مذكرة الوحدة الأولى", amount: 50, date: todayStr(), timestamp: now - 1200000, recordedBy: "السكرتير المساعد" }
-    ],
-    exams: [{ studentId: "s1", title: "امتحان شهر 1", score: 19, total: 20, date: `${m}-09` }],
-    codeExams: [{
-      id: "ce1", groupId: "g7_1", title: "امتحان سريع - تاريخ",
-      questions: [{ q: "عاصمة مصر القديمة؟", options: { A: "منف", B: "طيبة", C: "الإسكندرية" }, answer: "B" }]
-    }],
-    videos: [{ id: "v1", groupId: "g7_1", title: "شرح الدرس الأول - الدراسات في حكاية", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" }],
-    pdfs: []
+    students: [],
+    contents: [],
+    exams: [],
+    honorRoll: []
   };
 }
 
-let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultState();
-if (!state.adminCode || state.adminCode === "ADMIN-HKA") state.adminCode = "122006moh";
-if (!state.pdfs) state.pdfs = [];
-if (!state.assistants) state.assistants = [{ id: "ast1", name: "السكرتير المساعد", pin: "5555" }];
-state.groups = (state.groups || []).map(g => ({ ...g, grade: g.grade || GRADES[0] }));
+let db = loadDB();
+let session = null;
+let view = {
+  page: "login",
+  loginTab: "student",
+  gradeId: null,
+  groupId: null,
+  studentCode: null,
+  studentFilter: "all",
+  month: currentMonthStr(),
+  date: todayStr(),
+  activeExamId: null,
+  examAnswers: {}
+};
 
-let activeStudentId = null;
-let html5QrScanner = null;
-let currentStudentObj = null;
-let currentStaffRole = null; // 'admin' | 'assistant'
-let currentAssistantObj = null;
-let lastReportData = null;
-let batchQueueItems = [];
-let batchQueueCursor = 0;
+const FB_CONFIG_KEY = "dirasat_hekaya_firebase_config_v1";
+const EMBEDDED_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBCcR9fHkkxQNlOUQ_MC4aF2r4PtcxTWas",
+  authDomain: "hikaya-mohamed-blatform-3c8d1.firebaseapp.com",
+  projectId: "hikaya-mohamed-blatform-3c8d1",
+  storageBucket: "hikaya-mohamed-blatform-3c8d1.firebasestorage.app",
+  messagingSenderId: "773874043144",
+  appId: "1:773874043144:web:1e6a7bb654fa9494d0c4bd",
+  measurementId: "G-YFLZ1CSTWN"
+};
+let fbApp = null, fbDb = null, fbAuth = null, fbUnsubscribe = null;
+let isApplyingRemote = false;
+let syncStatus = "local";
 
-let firebaseApp = null;
-let firebaseDb = null;
-let cloudEnabled = false;
-
-const isAssistantMode = () => currentStaffRole === "assistant";
-const groupLabel = (g) => g ? `${g.name} — ${g.grade}` : "غير محددة";
-
-function showMsg(text, isErr = false) {
-  const el = $("globalMsg");
-  el.textContent = text;
-  el.className = "status-box" + (isErr ? " status-err" : " status-ok");
-  el.classList.remove("hidden");
-  setTimeout(() => el.classList.add("hidden"), 5000);
+function getFirebaseConfig() {
+  try {
+    if (EMBEDDED_FIREBASE_CONFIG && EMBEDDED_FIREBASE_CONFIG.apiKey && EMBEDDED_FIREBASE_CONFIG.projectId) {
+      return EMBEDDED_FIREBASE_CONFIG;
+    }
+    const raw = localStorage.getItem(FB_CONFIG_KEY);
+    if (!raw) return null;
+    const cfg = JSON.parse(raw);
+    return (cfg && cfg.apiKey && cfg.projectId) ? cfg : null;
+  } catch { return null; }
 }
 
-function saveState() {
+function loadDB() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (e) {
-    showMsg("تنبيه: مساحة التخزين المحلية ممتلئة. يُفضل استخدام روابط جوجل درايف للملفات الكبيرة.", true);
-  }
-  if (cloudEnabled && firebaseDb) syncStateToCloud(true);
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : defaultDB();
+    if (!Array.isArray(parsed.students)) parsed.students = [];
+    return parsed;
+  } catch { return defaultDB(); }
 }
 
-async function syncStateToCloud(silent = false) {
-  if (!firebaseDb) return;
-  try {
-    const safeState = JSON.parse(JSON.stringify(state));
-    safeState.pdfs = (safeState.pdfs || []).map(p => ({
-      id: p.id, groupId: p.groupId, title: p.title, fileName: p.fileName || "",
-      url: p.url || "", date: p.date || "", dataUrl: (p.dataUrl && p.dataUrl.length < 700000) ? p.dataUrl : ""
-    }));
-    await firebaseDb.collection("platforms").doc("aldarasat_hikaya_main").set({
-      state: safeState,
-      updatedAt: Date.now()
-    }, { merge: true });
-    if (!silent) showMsg("☁️ تم رفع ومزامنة البيانات مع Firestore بنجاح!");
-  } catch (err) {
-    if (!silent) showMsg("تعذر المزامنة مع Firestore: " + err.message, true);
+const ROLE_PERMISSIONS = {
+  admin: {
+    pushCloud: true, manageFinance: true, manageStaff: true, manageContent: true,
+    manageExams: true, manageHonorRoll: true, manageFirebaseConfig: true,
+    changeAdminPass: true, manageLogo: true, backupRestore: true, manageGroups: true,
+    addStudent: true, deleteStudent: true, activateStudent: true, attendance: true,
+    payments: true, waReport: true, printCards: true
+  },
+  secretary: {
+    pushCloud: true, manageFinance: false, manageStaff: false, manageContent: false,
+    manageExams: false, manageHonorRoll: false, manageFirebaseConfig: false,
+    changeAdminPass: false, manageLogo: false, backupRestore: false, manageGroups: true,
+    addStudent: true, deleteStudent: false, activateStudent: true, attendance: true,
+    payments: true, waReport: true, printCards: true
+  },
+  student: { pushCloud: false }
+};
+
+function can(perm) {
+  if (!session || !session.role) return false;
+  return Boolean((ROLE_PERMISSIONS[session.role] || {})[perm]);
+}
+
+function saveDB() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  if (!isApplyingRemote && fbDb && can("pushCloud")) {
+    pushDBToCloud().catch(() => {});
   }
 }
 
-function initFirebaseFromConfig(cfg) {
-  if (!cfg || !cfg.apiKey || !cfg.projectId) {
-    cloudEnabled = false;
-    $("cloudStatusBadge").textContent = "وضع محلي (Local)";
-    return false;
-  }
+async function pushDBToCloud() {
+  if (!fbDb || !can("pushCloud")) return;
   try {
-    firebaseApp = !firebase.apps.length ? firebase.initializeApp(cfg) : firebase.app();
-    firebaseDb = firebase.firestore();
-    cloudEnabled = true;
-    $("cloudStatusBadge").textContent = "متصل بـ Firestore 🔥";
-    firebaseDb.collection("platforms").doc("aldarasat_hikaya_main").onSnapshot((doc) => {
-      if (doc.exists && doc.data().state) {
-        state = { ...defaultState(), ...doc.data().state };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        if (currentStudentObj) {
-          const fresh = state.students.find(s => s.id === currentStudentObj.id);
-          if (fresh) renderStudentDashboard(fresh);
-        }
-        if (currentStaffRole) renderAdmin();
+    const payload = JSON.parse(JSON.stringify(db));
+    payload._updatedAt = Date.now();
+    await fbDb.collection("platforms").doc("dirasat_hekaya_main").set(payload, { merge: false });
+    syncStatus = "synced";
+    renderSyncBadge();
+  } catch {
+    syncStatus = "error";
+    renderSyncBadge();
+  }
+}
+
+function renderSyncBadge() {
+  const el = document.getElementById("syncStatusBadge");
+  if (!el) return;
+  if (syncStatus === "synced") { el.className = "badge badge-geo"; el.textContent = "☁️ متزامن (Firebase)"; }
+  else if (syncStatus === "connecting") { el.className = "badge badge-accent"; el.textContent = "⏳ جاري المزامنة..."; }
+  else if (syncStatus === "error") { el.className = "badge badge-danger"; el.textContent = "⚠️ خطأ مزامنة"; }
+  else { el.className = "badge badge-muted"; el.textContent = "💾 محلي فقط"; }
+}
+
+async function initFirebaseSync() {
+  const cfg = getFirebaseConfig();
+  if (!cfg || !window.firebase) { syncStatus = "local"; renderSyncBadge(); return; }
+  syncStatus = "connecting";
+  renderSyncBadge();
+  try {
+    fbApp = !firebase.apps.length ? firebase.initializeApp(cfg) : firebase.app();
+    fbAuth = firebase.auth();
+    fbDb = firebase.firestore();
+    try { await fbAuth.signInAnonymously(); } catch {}
+    if (fbUnsubscribe) fbUnsubscribe();
+    const docRef = fbDb.collection("platforms").doc("dirasat_hekaya_main");
+    const snap = await docRef.get();
+    if (!snap.exists) {
+      await pushDBToCloud();
+    } else {
+      const remote = snap.data();
+      delete remote._updatedAt;
+      isApplyingRemote = true;
+      db = Object.assign(defaultDB(), remote);
+      if (!Array.isArray(db.students)) db.students = [];
+      ensureSecuritySchema();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      render();
+      isApplyingRemote = false;
+    }
+    fbUnsubscribe = docRef.onSnapshot((doc) => {
+      if (!doc.exists) return;
+      const remote = doc.data();
+      delete remote._updatedAt;
+      isApplyingRemote = true;
+      db = Object.assign(defaultDB(), remote);
+      if (!Array.isArray(db.students)) db.students = [];
+      ensureSecuritySchema();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      if (session && session.role === "student") {
+        const fresh = (db.students || []).find(s => s.code === session.user.code);
+        if (fresh) session.user = fresh;
       }
-    }, () => {});
-    return true;
-  } catch (e) {
-    cloudEnabled = false;
-    $("cloudStatusBadge").textContent = "خطأ Firestore";
-    return false;
-  }
+      const remoteVer = remote._updatedAt || "";
+      const seenVer = sessionStorage.getItem("dirasat_seen_ver") || "";
+      if (remoteVer && seenVer && String(remoteVer) !== seenVer && session && session.role === "student") {
+        showUpdateBanner();
+      }
+      if (remoteVer) sessionStorage.setItem("dirasat_seen_ver", String(remoteVer));
+      syncStatus = "synced";
+      render();
+      isApplyingRemote = false;
+    }, () => { syncStatus = "error"; renderSyncBadge(); });
+  } catch { syncStatus = "error"; renderSyncBadge(); }
 }
 
-function parseFirebaseConfigText(raw) {
-  let clean = raw.trim().replace(/^(?:const|let|var)?\s*firebaseConfig\s*=\s*/i, "").replace(/;$/, "").trim();
-  try { return JSON.parse(clean); } catch (_) {
-    const obj = {};
-    const regex = /["']?([a-zA-Z0-9_]+)["']?\s*:\s*["']([^"']+)["']/g;
-    let m;
-    while ((m = regex.exec(clean)) !== null) obj[m[1]] = m[2];
-    return Object.keys(obj).length ? obj : null;
-  }
+function openFirebaseConfigModal() {
+  if (!can("manageFirebaseConfig")) return showToast("إعدادات Firebase متاحة للمدير فقط");
+  const current = getFirebaseConfig();
+  openModal(`
+    <h3 style="color:var(--primary); margin-bottom:8px;">☁️ ربط المنصة بـ Firebase</h3>
+    <div class="field">
+      <label>firebaseConfig (JSON أو كائن JS)</label>
+      <textarea id="fb_cfg_input" style="direction:ltr; text-align:left; min-height:150px;">${current ? JSON.stringify(current, null, 2) : ""}</textarea>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-geo" onclick="saveFirebaseConfig()">حفظ وبدء المزامنة</button>
+      ${current ? `<button class="btn btn-danger btn-sm" onclick="clearFirebaseConfig()">فصل Firebase</button>` : ""}
+      <button class="btn btn-outline" onclick="closeModal()">إغلاق</button>
+    </div>
+  `);
 }
 
-const savedFbRaw = localStorage.getItem(FIREBASE_CFG_KEY);
-if (savedFbRaw) {
-  $("firebaseConfigPaste").value = savedFbRaw;
-  const parsedCfg = parseFirebaseConfigText(savedFbRaw);
-  if (parsedCfg) initFirebaseFromConfig(parsedCfg);
+function saveFirebaseConfig() {
+  let raw = document.getElementById("fb_cfg_input").value.trim();
+  raw = raw.replace(/const\s+firebaseConfig\s*=\s*/i, "").replace(/;$/, "");
+  raw = raw.replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":');
+  let cfg;
+  try { cfg = JSON.parse(raw); } catch { return showToast("صيغة الإعدادات غير صحيحة"); }
+  if (!cfg.apiKey || !cfg.projectId) return showToast("يجب وجود apiKey و projectId");
+  localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(cfg));
+  closeModal();
+  initFirebaseSync();
 }
 
-const savedPhoto = localStorage.getItem(PHOTO_KEY);
-applyTeacherPhoto(savedPhoto);
-if (savedPhoto && savedPhoto.startsWith("http")) $("teacherPhotoUrl").value = savedPhoto;
-
-$("saveTeacherPhotoBtn").onclick = () => {
-  if (isAssistantMode()) return;
-  const url = $("teacherPhotoUrl").value.trim();
-  const file = $("teacherPhotoFile").files[0];
-  if (file) {
-    const reader = new FileReader();
-    reader.onload = () => { localStorage.setItem(PHOTO_KEY, reader.result); applyTeacherPhoto(reader.result); showMsg("تم تحديث صورة الواجهة"); };
-    reader.readAsDataURL(file);
-    return;
-  }
-  if (url) { localStorage.setItem(PHOTO_KEY, url); applyTeacherPhoto(url); showMsg("تم حفظ رابط الصورة"); return; }
-  showMsg("اختر صورة أو أدخل رابطاً", true);
-};
-$("resetTeacherPhotoBtn").onclick = () => {
-  if (isAssistantMode()) return;
-  localStorage.removeItem(PHOTO_KEY); $("teacherPhotoUrl").value = ""; $("teacherPhotoFile").value = ""; applyTeacherPhoto(""); showMsg("تمت استعادة الصورة الافتراضية");
-};
-
-$("themeBtn").onclick = () => {
-  document.body.classList.toggle("dark");
-  $("themeBtn").textContent = document.body.classList.contains("dark") ? "الوضع النهاري" : "الوضع الليلي";
-};
-
-$("toggleCodeVisibilityBtn").onclick = () => {
-  const inp = $("unifiedCodeInput");
-  inp.type = inp.type === "password" ? "text" : "password";
-};
-
-function enterStaffDashboard(role, assistantObj = null) {
-  currentStaffRole = role;
-  currentAssistantObj = assistantObj;
-  currentStudentObj = null;
-  $("authView").classList.add("hidden");
-  $("studentView").classList.add("hidden");
-  $("adminView").classList.remove("hidden");
-  $("logoutBtn").classList.remove("hidden");
-
-  const restricted = role === "assistant";
-  document.querySelectorAll(".admin-only").forEach(el => el.classList.toggle("hidden", restricted));
-  $("assistantRestrictionBanner").classList.toggle("hidden", !restricted);
-  if (restricted) $("activeAssistantNameSpan").textContent = assistantObj ? assistantObj.name : "مساعد";
-
-  document.querySelector('[data-admin-tab="scan"]').click();
-  renderAdmin();
+function clearFirebaseConfig() {
+  localStorage.removeItem(FB_CONFIG_KEY);
+  if (fbUnsubscribe) { fbUnsubscribe(); fbUnsubscribe = null; }
+  fbDb = null; syncStatus = "local";
+  closeModal(); render();
 }
 
-function handleUnifiedLogin(rawCode) {
-  const code = String(rawCode || "").trim();
-  if (!code) return showMsg("من فضلك اكتب الكود أو كلمة السر", true);
-
-  // 1) دخول المدير بكود المدير
-  if (code === String(state.adminCode)) {
-    $("unifiedCodeInput").value = "";
-    enterStaffDashboard("admin", null);
-    showMsg("مرحباً بك يا مستر محمد علي عثمان (وضع المدير)");
-    return;
-  }
-
-  // 2) دخول المساعد بالرقم السري الذي أنشأه المدير
-  const ast = state.assistants.find(a => String(a.pin) === code);
-  if (ast) {
-    $("unifiedCodeInput").value = "";
-    enterStaffDashboard("assistant", ast);
-    showMsg(`تم الدخول بصلاحيات المساعد: ${ast.name}`);
-    return;
-  }
-
-  // 3) دخول الطالب بكود الطالب
-  const st = state.students.find(s => (s.code || "").toLowerCase() === code.toLowerCase());
-  if (st) {
-    $("unifiedCodeInput").value = "";
-    currentStudentObj = st;
-    currentStaffRole = null;
-    currentAssistantObj = null;
-    $("authView").classList.add("hidden");
-    $("adminView").classList.add("hidden");
-    $("studentView").classList.remove("hidden");
-    $("logoutBtn").classList.remove("hidden");
-    renderStudentDashboard(st);
-    return;
-  }
-
-  showMsg("الكود أو كلمة السر غير صحيحة", true);
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2600);
 }
 
-window.quickCode = (code) => { $("unifiedCodeInput").value = code; handleUnifiedLogin(code); };
-$("unifiedLoginBtn").onclick = () => handleUnifiedLogin($("unifiedCodeInput").value);
-$("unifiedCodeInput").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") handleUnifiedLogin($("unifiedCodeInput").value);
-});
-
-$("logoutBtn").onclick = () => {
-  stopScanner();
-  currentStudentObj = null;
-  currentStaffRole = null;
-  currentAssistantObj = null;
-  $("studentView").classList.add("hidden");
-  $("adminView").classList.add("hidden");
-  $("logoutBtn").classList.add("hidden");
-  $("authView").classList.remove("hidden");
-  $("unifiedCodeInput").value = "";
-};
-
-$("saveAdminCodeBtn").onclick = () => {
-  if (isAssistantMode()) return;
-  const newCode = $("adminCodeSettingInput").value.trim();
-  if (!newCode) return showMsg("اكتب كود المدير الجديد", true);
-  if (state.assistants.some(a => String(a.pin) === newCode)) {
-    return showMsg("هذا الكود مستخدم لأحد المساعدين، اختر كوداً آخر للمدير", true);
-  }
-  state.adminCode = newCode;
-  saveState();
-  showMsg("✅ تم تحديث كود المدير بنجاح");
-};
-
-$("saveFirebaseConfigBtn").onclick = () => {
-  const raw = $("firebaseConfigPaste").value.trim();
-  const cfg = parseFirebaseConfigText(raw);
-  if (!cfg || !cfg.apiKey || !cfg.projectId) {
-    return showMsg("تأكد من لصق firebaseConfig صحيح يحتوي على apiKey و projectId", true);
-  }
-  localStorage.setItem(FIREBASE_CFG_KEY, raw);
-  if (initFirebaseFromConfig(cfg)) showMsg("✅ تم تفعيل مزامنة Firestore بنجاح!");
-};
-
-$("clearFirebaseConfigBtn").onclick = () => {
-  localStorage.removeItem(FIREBASE_CFG_KEY);
-  $("firebaseConfigPaste").value = "";
-  cloudEnabled = false;
-  $("cloudStatusBadge").textContent = "وضع محلي (Local)";
-  showMsg("تم إزالة ربط Firestore");
-};
-
-$("syncToCloudBtn").onclick = () => syncStateToCloud(false);
-
-function renderQrInto(container, text, size = 160) {
-  container.innerHTML = "";
-  const val = String(text || "").trim();
-  if (!val) return;
-  if (window.JsBarcode) {
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("class", "student-barcode-svg");
-    svg.style.maxWidth = "100%";
-    svg.style.height = "auto";
-    container.appendChild(svg);
-    try {
-      JsBarcode(svg, val, {
-        format: "CODE128",
-        lineColor: "#0f172a",
-        background: "#ffffff",
-        width: size >= 165 ? 2.1 : 1.9,
-        height: 58,
-        displayValue: true,
-        fontSize: 13,
-        font: "Cairo, Arial, sans-serif",
-        margin: 8
-      });
-      return;
-    } catch (e) {}
-  }
-  if (window.QRCode) new QRCode(container, { text: val, width: size, height: size });
-  else container.textContent = val;
-}
-function toEmbedVideoUrl(url) {
-  const clean = (url || "").trim();
-  const ytMatch = clean.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{6,})/);
-  if (ytMatch) return `https://www.youtube.com/embed/${ytMatch[1]}`;
-  const driveMatch = clean.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([A-Za-z0-9_-]+)/);
-  if (driveMatch) return `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
-  return "";
-}
-function toPdfViewerUrl(url) {
-  const clean = (url || "").trim();
-  const driveMatch = clean.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([A-Za-z0-9_-]+)/);
-  if (driveMatch) return `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
-  return clean;
-}
-
-function renderStudentDashboard(st) {
-  $("stNameTitle").textContent = `أهلاً بك، ${st.name} 👋`;
-  $("stCodeText").textContent = `الكود: ${st.code}`;
-  renderQrInto($("studentQrContainer"), st.code, 160);
-  const grp = state.groups.find(g => g.id === st.groupId);
-  $("stGroupInfo").textContent = grp ? `الصف: ${grp.grade} • المجموعة: ${grp.name}` : "المجموعة: غير محددة";
-  if (grp && grp.whatsappLink) { $("stWhatsappGroupBtn").href = grp.whatsappLink; $("stWhatsappGroupBtn").classList.remove("hidden"); }
-  else $("stWhatsappGroupBtn").classList.add("hidden");
-
-  const pays = state.payments.filter(p => p.studentId === st.id);
-  $("stBookletsCount").textContent = pays.filter(p => p.type === "booklet").length;
-  $("stPaymentsList").innerHTML = pays.length
-    ? pays.map(p => `<div class="row-card"><div><strong>${p.title || (p.type === "booklet" ? "مذكرة" : "اشتراك شهر")}</strong> <span class="badge">${p.type === "booklet" ? "فلوس مذكرة 📖" : "فلوس شهر 📅"}</span><div style="font-size:12px;color:var(--muted);">${p.date}</div></div><span class="badge badge-ok">مدفوع ✅</span></div>`).join("")
-    : `<div class="empty-msg">لا توجد مدفوعات مسجلة بعد.</div>`;
-
-  const pdfs = state.pdfs.filter(f => f.groupId === st.groupId);
-  $("stPdfsList").innerHTML = pdfs.length
-    ? pdfs.map(f => `<div class="row-card"><div><strong>📄 ${f.title}</strong><div style="font-size:12px;color:var(--muted);">${f.date || ""}</div></div><a href="${f.dataUrl || f.url}" download="${f.fileName || (f.title + '.pdf')}" target="_blank" class="btn btn-success" style="padding:6px 12px;font-size:12px;">⬇️ فتح / تحميل PDF</a></div>`).join("")
-    : `<div class="empty-msg">لا توجد مذكرات PDF مضافة لمجموعتك حالياً.</div>`;
-
-  const vids = state.videos.filter(v => v.groupId === st.groupId);
-  $("stVideosList").innerHTML = vids.length
-    ? vids.map(v => {
-        const emb = toEmbedVideoUrl(v.url);
-        return `<div class="exam-q-card"><strong>🎬 ${v.title}</strong> <a href="${v.url}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding:5px 10px;font-size:12px;margin-right:8px;">فتح الرابط</a>${emb ? `<div style="margin-top:10px;"><iframe src="${emb}" style="width:100%;height:260px;border:0;border-radius:12px;" allow="autoplay; encrypted-media" allowfullscreen></iframe></div>` : ""}</div>`;
-      }).join("")
-    : `<div class="empty-msg">لا توجد فيديوهات شرح مضافة لمجموعتك حالياً.</div>`;
-
-  const cExams = state.codeExams.filter(e => e.groupId === st.groupId);
-  $("stExamsInteractiveList").innerHTML = cExams.length
-    ? cExams.map((ex, idx) => `
-        <div class="exam-q-card"><strong>${ex.title}</strong>
-          ${ex.questions.map((q, qi) => `<div style="margin-top:10px;"><div style="font-weight:700;">${qi + 1}. ${q.q}</div>${Object.entries(q.options).map(([k, val]) => `<label class="exam-opt"><input type="radio" name="ex_${idx}_q_${qi}" value="${k}" style="width:auto;"><span>${k}) ${val}</span></label>`).join("")}</div>`).join("")}
-          <button type="button" style="margin-top:12px;" onclick="window.submitCodeExam('${ex.id}', ${idx})">تسليم الامتحان</button>
-        </div>`).join("")
-    : `<div class="empty-msg">لا توجد امتحانات تفاعلية متاحة لمجموعتك حالياً.</div>`;
-
-  const att = state.attendance.filter(a => a.studentId === st.id && (a.date || "").startsWith(currentMonthStr()));
-  $("stPresentCount").textContent = att.filter(a => a.status === "present").length;
-  $("stLateCount").textContent = att.filter(a => a.status !== "present").length;
-  $("stAttendanceList").innerHTML = att.length ? att.map(a => `<div class="row-card"><span>${a.date}</span><span class="badge ${a.status === 'present' ? 'badge-ok' : 'badge-warn'}">${a.status === 'present' ? 'حاضر' : (a.status === 'late' ? 'متأخر' : 'بعذر')}</span></div>`).join("") : `<div class="empty-msg">لا يوجد سجل حضور لهذا الشهر.</div>`;
-
-  const exams = state.exams.filter(e => e.studentId === st.id);
-  $("stExamsCount").textContent = exams.length;
-  $("stExamsList").innerHTML = exams.length ? exams.map(ex => `<div class="row-card"><strong>${ex.title}</strong><span class="badge badge-ok">${ex.score} / ${ex.total}</span></div>`).join("") : `<div class="empty-msg">لا توجد امتحانات مرصودة بعد.</div>`;
-}
-
-window.submitCodeExam = (examId, idx) => {
-  if (!currentStudentObj) return;
-  const ex = state.codeExams.find(e => e.id === examId);
-  if (!ex) return;
-  let score = 0;
-  ex.questions.forEach((q, qi) => {
-    const checked = document.querySelector(`input[name="ex_${idx}_q_${qi}"]:checked`);
-    if (checked && checked.value === q.answer) score++;
-  });
-  state.exams.push({ studentId: currentStudentObj.id, title: ex.title, score, total: ex.questions.length, date: todayStr() });
-  saveState();
-  showMsg(`تم تسليم الامتحان! درجتك: ${score} / ${ex.questions.length}`);
-  renderStudentDashboard(currentStudentObj);
-};
-
-$("downloadQrBtn").onclick = () => {
-  if (!currentStudentObj) return;
-  const svg = $("studentQrContainer").querySelector("svg");
-  if (svg) {
-    const serializer = new XMLSerializer();
-    const svgStr = serializer.serializeToString(svg);
-    const svgBlob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
-    const url = URL.createObjectURL(svgBlob);
-    const img = new Image();
-    img.onload = () => {
-      const canvas = document.createElement("canvas");
-      canvas.width = svg.viewBox.baseVal.width || svg.clientWidth || 320;
-      canvas.height = svg.viewBox.baseVal.height || svg.clientHeight || 110;
-      const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      URL.revokeObjectURL(url);
-      const a = document.createElement("a");
-      a.href = canvas.toDataURL("image/png");
-      a.download = `BARCODE-${currentStudentObj.code}.png`;
-      a.click();
-    };
-    img.src = url;
-    return;
-  }
-  const img = $("studentQrContainer").querySelector("img");
-  const canvas = $("studentQrContainer").querySelector("canvas");
-  const dataUrl = img ? img.src : (canvas ? canvas.toDataURL("image/png") : null);
-  if (!dataUrl) return;
-  const a = document.createElement("a"); a.href = dataUrl; a.download = `BARCODE-${currentStudentObj.code}.png`; a.click();
-};
-
-function openPrintCardForStudent(st) {
-  const grp = state.groups.find(g => g.id === st.groupId);
-  $("cardStudentName").textContent = st.name;
-  $("cardStudentGroup").textContent = grp ? `${grp.grade} — ${grp.name}` : "بدون مجموعة";
-  $("cardStudentCode").textContent = `الكود: ${st.code}`;
-  renderQrInto($("cardQrBox"), st.code, 165);
-  $("printCardModal").classList.remove("hidden");
-  $("printCardModal").scrollIntoView({ behavior: "smooth" });
-}
-$("closePrintModalBtn").onclick = () => $("printCardModal").classList.add("hidden");
-$("stPrintCardBtn").onclick = () => currentStudentObj && openPrintCardForStudent(currentStudentObj);
-$("dtPrintCardBtn").onclick = () => { const st = state.students.find(s => s.id === activeStudentId); if (st) openPrintCardForStudent(st); };
-$("triggerPrintCardBtn").onclick = () => { document.body.classList.add("printing-card"); window.print(); setTimeout(() => document.body.classList.remove("printing-card"), 400); };
-
-document.querySelectorAll("[data-admin-tab]").forEach(btn => {
-  btn.onclick = () => {
-    const tab = btn.dataset.adminTab;
-    if (isAssistantMode() && !["scan", "dailyReport", "students"].includes(tab)) {
-      return showMsg("هذه الصفحة مخصصة للمعلم (المدير) فقط", true);
-    }
-    document.querySelectorAll("[data-admin-tab]").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    ["scan","dailyReport","students","groups","exams","content","staffMgmt"].forEach(t => {
-      $("adminTab" + t[0].toUpperCase() + t.slice(1)).classList.toggle("hidden", t !== tab);
-    });
-    if (tab !== "scan") stopScanner();
-    if (tab === "dailyReport") generateDailyGeneralReport();
-    if (tab === "staffMgmt") {
-      $("adminCodeSettingInput").value = state.adminCode;
-      renderAssistantsAdmin();
-    }
-  };
-});
-
-function populateGradeSelects() {
-  const gradeOpts = GRADES.map(gr => `<option value="${gr}">${gr}</option>`).join("");
-  const gradeFilterOpts = `<option value="all">كل الصفوف</option>` + gradeOpts;
-  $("newGrpGrade").innerHTML = gradeOpts;
-  $("newStGrade").innerHTML = gradeOpts;
-  $("filterGradeSelect").innerHTML = gradeFilterOpts;
-  $("manageGroupsGradeFilter").innerHTML = gradeFilterOpts;
-  $("dailyReportGradeSelect").innerHTML = gradeFilterOpts;
-}
-
-function updateNewStudentGroupOptions() {
-  const selectedGrade = $("newStGrade").value;
-  const list = state.groups.filter(g => g.grade === selectedGrade);
-  $("newStGroup").innerHTML = list.length
-    ? list.map(g => `<option value="${g.id}">${g.name}</option>`).join("")
-    : `<option value="">لا توجد مجموعات لهذا الصف بعد</option>`;
-}
-
-function updateFilterGroupOptions() {
-  const selectedGrade = $("filterGradeSelect").value || "all";
-  const list = selectedGrade === "all" ? state.groups : state.groups.filter(g => g.grade === selectedGrade);
-  $("filterGroupSelect").innerHTML = `<option value="all">كل المجموعات</option>` + list.map(g => `<option value="${g.id}">${groupLabel(g)}</option>`).join("");
-}
-
-function updateDailyReportGroupOptions() {
-  const selectedGrade = $("dailyReportGradeSelect").value || "all";
-  const list = selectedGrade === "all" ? state.groups : state.groups.filter(g => g.grade === selectedGrade);
-  $("dailyReportScopeSelect").innerHTML = `<option value="all">كل المجموعات</option>` + list.map(g => `<option value="${g.id}">${groupLabel(g)}</option>`).join("");
-}
-
-$("newStGrade").onchange = updateNewStudentGroupOptions;
-$("filterGradeSelect").onchange = () => { updateFilterGroupOptions(); renderStudents(); };
-$("manageGroupsGradeFilter").onchange = renderGroups;
-$("dailyReportGradeSelect").onchange = () => { updateDailyReportGroupOptions(); generateDailyGeneralReport(); };
-
-function renderAdmin() {
-  populateGradeSelects();
-  updateNewStudentGroupOptions();
-  updateFilterGroupOptions();
-  updateDailyReportGroupOptions();
-
-  const allOpts = state.groups.map(g => `<option value="${g.id}">${groupLabel(g)}</option>`).join("");
-  $("dtGroupSelect").innerHTML = allOpts;
-  $("reportGroupSelect").innerHTML = allOpts;
-  $("codeExamGroup").innerHTML = allOpts;
-  $("videoGroupSelect").innerHTML = allOpts;
-  $("pdfGroupSelect").innerHTML = allOpts;
-
-  renderStudents();
-  generateDailyGeneralReport();
-  if (!isAssistantMode()) {
-    $("adminCodeSettingInput").value = state.adminCode;
-    renderGroups();
-    renderCodeExamsAdmin();
-    renderVideosAdmin();
-    renderPdfsAdmin();
-    renderAssistantsAdmin();
-  }
-}
-
-function renderGroups() {
-  const filterGrade = $("manageGroupsGradeFilter").value || "all";
-  const gradesToShow = filterGrade === "all" ? GRADES : [filterGrade];
-  const box = $("groupsListContainer");
-
-  box.innerHTML = gradesToShow.map(gr => {
-    const grGroups = state.groups.filter(g => g.grade === gr);
-    const itemsHtml = grGroups.length ? grGroups.map(g => {
-      const count = state.students.filter(s => s.groupId === g.id).length;
-      return `<div class="row-card">
-        <div>
-          <strong>${g.name}</strong>
-          <span class="badge">${count} طالب</span>
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button type="button" class="btn-secondary" onclick="window.openGroupReport24h('${g.id}')">📊 تقرير 24 ساعة</button>
-          ${g.whatsappLink ? `<a href="${g.whatsappLink}" target="_blank" class="btn btn-whatsapp">جروب واتساب</a>` : ""}
-          <button type="button" class="btn-danger" onclick="window.deleteGroup('${g.id}')">حذف</button>
-        </div>
-      </div>`;
-    }).join("") : `<div class="empty-msg" style="padding:10px;">لا توجد مجموعات مضافة في ${gr} بعد.</div>`;
-
-    return `<div class="grade-section-card">
-      <div class="grade-section-title">
-        <span>🎓 ${gr}</span>
-        <span class="badge">${grGroups.length} مجموعة</span>
-      </div>
-      ${itemsHtml}
-    </div>`;
-  }).join("");
-}
-
-window.openGroupReport24h = (id) => { if (!isAssistantMode()) { $("reportGroupSelect").value = id; generate24hReport(id); $("reportPrintArea").scrollIntoView({ behavior: "smooth" }); } };
-window.deleteGroup = (id) => { if (!isAssistantMode()) { state.groups = state.groups.filter(g => g.id !== id); saveState(); renderAdmin(); } };
-$("addGroupBtn").onclick = () => {
-  if (isAssistantMode()) return;
-  const name = $("newGrpName").value.trim();
-  const grade = $("newGrpGrade").value;
-  if (!name) return showMsg("اكتب اسم المجموعة", true);
-  state.groups.push({ id: "g_" + Date.now(), name, grade, whatsappLink: $("newGrpWa").value.trim() });
-  $("newGrpName").value = ""; $("newGrpWa").value = "";
-  saveState(); renderAdmin(); showMsg(`تمت إضافة مجموعة «${name}» إلى ${grade}`);
-};
-
-function compute24hScopeData(scopeGrade = "all", scopeGroupId = "all") {
-  const cutoff = Date.now() - 24 * 60 * 60 * 1000;
-  const allowedGroupIds = new Set(
-    state.groups
-      .filter(g => (scopeGrade === "all" || g.grade === scopeGrade) && (scopeGroupId === "all" || g.id === scopeGroupId))
-      .map(g => g.id)
-  );
-  const scopedStudents = state.students.filter(s => allowedGroupIds.has(s.groupId));
-  const recentAtt = state.attendance.filter(a => allowedGroupIds.has(a.groupId) && (a.timestamp || 0) >= cutoff);
-  const presentMap = new Map(); recentAtt.forEach(a => presentMap.set(a.studentId, a.status));
-  const presentStudents = scopedStudents.filter(s => presentMap.has(s.id));
-  const absentStudents = scopedStudents.filter(s => !presentMap.has(s.id));
-  const recentPays = state.payments.filter(p => allowedGroupIds.has(p.groupId) && (p.timestamp || 0) >= cutoff);
-  const monthPays = recentPays.filter(p => p.type === "month");
-  const bookletPays = recentPays.filter(p => p.type === "booklet");
-  return {
-    scopedStudents, presentStudents, absentStudents, presentMap, recentPays, monthPays, bookletPays,
-    monthTotal: monthPays.reduce((s, p) => s + Number(p.amount || 0), 0),
-    bookletTotal: bookletPays.reduce((s, p) => s + Number(p.amount || 0), 0)
-  };
-}
-
-function generateDailyGeneralReport() {
-  const scopeGrade = $("dailyReportGradeSelect").value || "all";
-  const scopeId = $("dailyReportScopeSelect").value || "all";
-  const grpObj = scopeId === "all" ? null : state.groups.find(g => g.id === scopeId);
-  const scopeLabel = grpObj ? groupLabel(grpObj) : (scopeGrade === "all" ? "جميع الصفوف والمجموعات" : `كل مجموعات ${scopeGrade}`);
-  const data = compute24hScopeData(scopeGrade, scopeId);
-  const nowFormatted = new Date().toLocaleString("ar-EG");
-  const hideFinancials = isAssistantMode();
-  $("dailyGeneralMeta").textContent = `النطاق: ${scopeLabel} • ${nowFormatted}`;
-
-  const statsHtml = hideFinancials
-    ? `<div class="stat"><strong>${data.presentStudents.length}</strong><span>حضور (24 ساعة)</span></div><div class="stat"><strong>${data.absentStudents.length}</strong><span>غياب (24 ساعة)</span></div><div class="stat"><strong>${data.monthPays.length}</strong><span>سددوا الشهر اليوم</span></div><div class="stat"><strong>${data.bookletPays.length}</strong><span>مذكرات اليوم</span></div>`
-    : `<div class="stat"><strong>${data.presentStudents.length}</strong><span>حضور (24 ساعة)</span></div><div class="stat"><strong>${data.absentStudents.length}</strong><span>غياب (24 ساعة)</span></div><div class="stat"><strong>${data.monthTotal} ج.م</strong><span>تحصيل شهور</span></div><div class="stat"><strong>${data.bookletTotal} ج.م</strong><span>تحصيل مذكرات</span></div><div class="stat"><strong>${data.monthTotal + data.bookletTotal} ج.م</strong><span>الإجمالي</span></div>`;
-
-  const rowsHtml = data.scopedStudents.map((s, idx) => {
-    const grp = state.groups.find(g => g.id === s.groupId);
-    const attStatus = data.presentMap.get(s.id);
-    const attBadge = attStatus ? `<span class="badge badge-ok">حاضر ✅</span>` : `<span class="badge badge-bad">غائب ❌</span>`;
-    const paidMonth = data.recentPays.some(p => p.studentId === s.id && p.type === "month") || s.feeStatus === "مدفوع ✅";
-    const booklets = state.payments.filter(p => p.studentId === s.id && p.type === "booklet");
-    return `<tr><td>${idx + 1}</td><td><strong>${s.name}</strong><br><span style="font-size:11.5px;color:#64748b;">${s.code}</span></td><td>${groupLabel(grp)}</td><td>${attBadge}</td><td>${paidMonth ? `<span class="badge badge-ok">شهر ✅</span>` : `<span class="badge badge-warn">متبقي ⏳</span>`} ${booklets.length ? `<span class="badge">مذكرات (${booklets.length})</span>` : ""}</td><td>${s.parentPhone || "-"}</td></tr>`;
-  }).join("");
-
-  $("dailyGeneralOutputBox").innerHTML = `<div class="stats">${statsHtml}</div><div style="overflow-x:auto;"><table class="report-table"><thead><tr><th>#</th><th>الطالب</th><th>الصف / المجموعة</th><th>الحضور</th><th>الدفع</th><th>ولي الأمر</th></tr></thead><tbody>${rowsHtml || `<tr><td colspan="6" style="text-align:center;">لا يوجد طلاب.</td></tr>`}</tbody></table></div>`;
-}
-
-$("dailyReportScopeSelect").onchange = generateDailyGeneralReport;
-$("refreshDailyGeneralBtn").onclick = () => { generateDailyGeneralReport(); showMsg("تم تحديث التقرير"); };
-$("printDailyGeneralBtn").onclick = () => { generateDailyGeneralReport(); document.body.classList.add("printing-daily"); window.print(); setTimeout(() => document.body.classList.remove("printing-daily"), 400); };
-
-$("sendAllParentsBatchBtn").onclick = () => { $("batchParentsDrawer").classList.remove("hidden"); buildBatchParentsQueue(); };
-$("closeBatchDrawerBtn").onclick = () => $("batchParentsDrawer").classList.add("hidden");
-function buildBatchParentsQueue() {
-  const scopeGrade = $("dailyReportGradeSelect").value || "all";
-  const scopeId = $("dailyReportScopeSelect").value || "all";
-  const msgType = $("batchMessageTypeSelect").value;
-  const customNote = $("batchCustomNoteInput").value.trim();
-  const data = compute24hScopeData(scopeGrade, scopeId);
-  const targets = msgType === "absent" ? data.absentStudents : (msgType === "unpaid" ? data.scopedStudents.filter(s => s.feeStatus !== "مدفوع ✅") : data.scopedStudents);
-  batchQueueItems = targets.map(s => {
-    let body = msgType === "absent"
-      ? `السلام عليكم ولي أمر الطالب/ة ${s.name} (الدراسات في حكاية)، نحيطكم علماً بتغيبه اليوم (${todayStr()}).`
-      : `السلام عليكم ولي أمر الطالب/ة ${s.name} (الدراسات في حكاية)، متابعة اليوم (${todayStr()}): اشتراك الشهر ${s.feeStatus || "-"}.`;
-    if (customNote) body += `\n${customNote}`;
-    const phone = (s.parentPhone || "").replace(/\D/g, "");
-    return { student: s, phone, message: body, waUrl: phone ? `https://wa.me/${phone}?text=${encodeURIComponent(body)}` : "" };
-  });
-  batchQueueCursor = 0;
-  $("batchParentsQueueList").innerHTML = batchQueueItems.length ? batchQueueItems.map((it, i) => `<div class="row-card" id="batchRow_${i}"><div><strong>${i + 1}. ${it.student.name}</strong> (${it.phone || "بدون رقم"})</div>${it.waUrl ? `<a href="${it.waUrl}" target="_blank" class="btn btn-whatsapp" style="padding:6px 12px;font-size:12px;" onclick="window.markBatchSent(${i})">إرسال 💬</a>` : ""}</div>`).join("") : `<div class="empty-msg">لا يوجد طلاب مطابقون.</div>`;
-}
-window.markBatchSent = (i) => { const r = $(`batchRow_${i}`); if (r) r.style.opacity = "0.55"; batchQueueCursor = i + 1; };
-$("buildBatchLinksBtn").onclick = buildBatchParentsQueue;
-$("openNextParentWaBtn").onclick = () => {
-  if (!batchQueueItems.length) buildBatchParentsQueue();
-  while (batchQueueCursor < batchQueueItems.length && !batchQueueItems[batchQueueCursor].waUrl) batchQueueCursor++;
-  if (batchQueueCursor >= batchQueueItems.length) return showMsg("انتهت القائمة");
-  window.open(batchQueueItems[batchQueueCursor].waUrl, "_blank");
-  window.markBatchSent(batchQueueCursor);
-};
-$("copyFullBatchReportBtn").onclick = () => {
-  if (!batchQueueItems.length) buildBatchParentsQueue();
-  const txt = batchQueueItems.map((it, i) => `${i + 1}) ${it.student.name}: ${it.message}`).join("\n\n");
-  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => showMsg("تم النسخ"));
-};
-
-function generate24hReport(groupId) {
-  if (isAssistantMode()) return;
-  const grp = state.groups.find(g => g.id === groupId); if (!grp) return;
-  const data = compute24hScopeData(grp.grade, groupId);
-  lastReportData = { group: grp, ...data };
-  $("reportOutputBox").innerHTML = `<h4>تقرير ${groupLabel(grp)}</h4><div class="stats"><div class="stat"><strong>${data.presentStudents.length}</strong><span>حضور</span></div><div class="stat"><strong>${data.absentStudents.length}</strong><span>غياب</span></div><div class="stat"><strong>${data.monthTotal + data.bookletTotal} ج.م</strong><span>تحصيل</span></div></div>`;
-}
-$("generateReportBtn").onclick = () => generate24hReport($("reportGroupSelect").value);
-$("printReportBtn").onclick = () => { if (!isAssistantMode()) { document.body.classList.add("printing-report"); window.print(); setTimeout(() => document.body.classList.remove("printing-report"), 400); } };
-$("sendAbsentBatchWaBtn").onclick = () => {
-  const grp = state.groups.find(g => g.id === $("reportGroupSelect").value);
-  if (grp) { $("dailyReportGradeSelect").value = grp.grade; updateDailyReportGroupOptions(); $("dailyReportScopeSelect").value = grp.id; }
-  $("batchMessageTypeSelect").value = "absent";
-  document.querySelector('[data-admin-tab="dailyReport"]').click();
-  $("batchParentsDrawer").classList.remove("hidden");
-  buildBatchParentsQueue();
-};
-
-function generateAutoStudentCode(name, phone, parentPhone, groupId) {
-  const grpIndex = Math.max(1, state.groups.findIndex(g => g.id === groupId) + 1);
-  const tail = (phone || parentPhone || "").replace(/\D/g, "").slice(-3).padStart(3, "0");
-  const seed = Array.from((name || "").trim()).reduce((a, c) => a + c.charCodeAt(0), 0) % 90 + 10;
-  let code = `HKA-G${grpIndex}-${seed}${tail}`;
-  let i = 1;
-  while (state.students.some(s => s.code === code)) code = `HKA-G${grpIndex}-${seed}${tail}-${i++}`;
-  return code;
-}
-$("addStudentBtn").onclick = () => {
-  const name = $("newStName").value.trim(); if (!name) return showMsg("اسم الطالب مطلوب", true);
-  const groupId = $("newStGroup").value;
-  if (!groupId) return showMsg("أضف مجموعة لهذا الصف أولاً قبل إضافة الطالب", true);
-  const phone = $("newStPhone").value.trim(), parentPhone = $("newStParentPhone").value.trim();
-  const code = generateAutoStudentCode(name, phone, parentPhone, groupId);
-  const st = { id: "s_" + Date.now(), name, phone, code, parentPhone, groupId, feeStatus: "متبقي ⏳", teacherNotes: "" };
-  state.students.push(st); $("newStName").value = ""; $("newStPhone").value = ""; $("newStParentPhone").value = "";
-  saveState(); renderStudents(); openPrintCardForStudent(st);
-};
-$("filterGroupSelect").onchange = renderStudents; $("searchStudentInput").oninput = renderStudents;
-function renderStudents() {
-  const fGrade = $("filterGradeSelect").value || "all";
-  const fGroup = $("filterGroupSelect").value || "all";
-  const search = $("searchStudentInput").value.trim().toLowerCase();
-  const list = state.students.filter(s => {
-    const grp = state.groups.find(g => g.id === s.groupId);
-    const matchGrade = fGrade === "all" || (grp && grp.grade === fGrade);
-    const matchGroup = fGroup === "all" || s.groupId === fGroup;
-    const matchSearch = !search || s.name.toLowerCase().includes(search) || s.code.toLowerCase().includes(search);
-    return matchGrade && matchGroup && matchSearch;
-  });
-  $("studentsCountSpan").textContent = list.length;
-  $("studentsListContainer").innerHTML = list.length ? list.map(s => {
-    const grp = state.groups.find(g => g.id === s.groupId);
-    return `<div class="row-card"><div><strong>${s.name}</strong> <span class="badge">${s.code}</span> <span class="badge ${s.feeStatus === 'مدفوع ✅' ? 'badge-ok' : 'badge-warn'}">${s.feeStatus || 'متبقي ⏳'}</span><div style="font-size:12px;color:var(--muted);">${groupLabel(grp)}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn-secondary" onclick="window.printStudentById('${s.id}')">🖨️ كارت</button><button type="button" onclick="window.openStudentDetail('${s.id}')">ملف المتابعة</button>${isAssistantMode() ? "" : `<button type="button" class="btn-danger" onclick="window.deleteStudent('${s.id}')">حذف</button>`}</div></div>`;
-  }).join("") : `<div class="empty-msg">لا يوجد طلاب مطابقون للبحث أو الصف المختار.</div>`;
-}
-window.printStudentById = (id) => { const s = state.students.find(x => x.id === id); if (s) openPrintCardForStudent(s); };
-window.deleteStudent = (id) => {
-  if (isAssistantMode()) return showMsg("حذف الطالب متاح للمدير فقط", true);
-  const st = state.students.find(s => s.id === id);
-  if (!st) return;
-  if (!confirm(`هل أنت متأكد من حذف الطالب «${st.name}» (${st.code}) وكل سجلاته نهائياً؟`)) return;
-  state.students = state.students.filter(s => s.id !== id);
-  state.attendance = state.attendance.filter(a => a.studentId !== id);
-  state.payments = state.payments.filter(p => p.studentId !== id);
-  state.exams = state.exams.filter(e => e.studentId !== id);
-  if (activeStudentId === id) {
-    activeStudentId = null;
-    $("studentDetailPanel").classList.add("hidden");
-  }
-  saveState();
-  renderStudents();
-  generateDailyGeneralReport();
-  showMsg(`✅ تم حذف الطالب «${st.name}» بنجاح`);
-};
-window.openStudentDetail = (id) => {
-  activeStudentId = id; const st = state.students.find(s => s.id === id); if (!st) return;
-  const hideFin = isAssistantMode();
-  $("studentDetailPanel").classList.remove("hidden");
-  $("dtName").textContent = `👤 ${st.name} (${st.code})`;
-  $("dtFeeStatus").value = st.feeStatus || "مدفوع ✅"; $("dtGroupSelect").value = st.groupId || "";
-  $("dtTeacherNotes").value = hideFin ? "" : (st.teacherNotes || "");
-  const pays = state.payments.filter(p => p.studentId === id);
-  $("dtBookletsPaidCount").textContent = pays.filter(p => p.type === "booklet").length;
-  $("dtPaymentsList").innerHTML = pays.length ? pays.map(p => `<div class="row-card"><span><strong>${p.title}</strong> (${p.type === "booklet" ? "مذكرة" : "شهر"}) • ${p.date}</span><span class="badge badge-ok">${hideFin ? "تم التأكيد ✅" : p.amount + " ج.م ✅"}</span></div>`).join("") : `<div class="empty-msg">لا توجد دفعات.</div>`;
-  const att = state.attendance.filter(a => a.studentId === id && (a.date || "").startsWith(currentMonthStr()));
-  $("dtPresent").textContent = att.filter(a => a.status === "present").length; $("dtLate").textContent = att.filter(a => a.status !== "present").length;
-  $("dtAttendanceList").innerHTML = att.map(a => `<div class="row-card"><span>${a.date}</span><span class="badge badge-ok">${a.status}</span></div>`).join("");
-  const exams = state.exams.filter(e => e.studentId === id);
-  $("dtExamsCount").textContent = exams.length;
-  $("dtExamsList").innerHTML = exams.map(e => `<div class="row-card"><strong>${e.title}</strong><span class="badge badge-ok">${e.score}/${e.total}</span></div>`).join("");
-};
-$("closeDetailBtn").onclick = () => $("studentDetailPanel").classList.add("hidden");
-$("addPaymentBtn").onclick = () => {
-  const st = state.students.find(s => s.id === activeStudentId); if (!st) return;
-  const type = $("payTypeSelect").value, title = $("payTitleInput").value.trim() || (type === "booklet" ? "مذكرة" : "اشتراك شهر");
-  const amount = isAssistantMode() ? 0 : (Number($("payAmountInput").value) || 0);
-  if (!isAssistantMode() && amount <= 0) return showMsg("أدخل مبلغاً صحيحاً", true);
-  state.payments.push({ id: "p_" + Date.now(), studentId: st.id, groupId: st.groupId || "", type, title, amount, date: todayStr(), timestamp: Date.now(), recordedBy: isAssistantMode() ? (currentAssistantObj?.name || "مساعد") : "المدير" });
-  if (type === "month") st.feeStatus = "مدفوع ✅";
-  $("payTitleInput").value = ""; $("payAmountInput").value = "";
-  saveState(); renderStudents(); window.openStudentDetail(st.id); showMsg("✅ تم تأكيد الدفع");
-};
-$("saveStudentMetaBtn").onclick = () => {
-  const st = state.students.find(s => s.id === activeStudentId); if (!st) return;
-  st.feeStatus = $("dtFeeStatus").value; st.groupId = $("dtGroupSelect").value;
-  if (!isAssistantMode()) st.teacherNotes = $("dtTeacherNotes").value;
-  saveState(); renderStudents(); showMsg("تم الحفظ");
-};
-$("addExamScoreBtn").onclick = () => {
-  const title = $("newExamTitle").value.trim(); if (!title || !activeStudentId) return;
-  state.exams.push({ studentId: activeStudentId, title, score: Number($("newExamScore").value), total: Number($("newExamTotal").value) || 20, date: todayStr() });
-  $("newExamTitle").value = ""; $("newExamScore").value = ""; saveState(); window.openStudentDetail(activeStudentId);
-};
-function openWaForParent(type) {
-  const st = state.students.find(s => s.id === activeStudentId); if (!st?.parentPhone) return;
-  const msg = type === "absence" ? `ولي أمر الطالب ${st.name}، نحيطكم بغيابه اليوم (${todayStr()}).` : `ولي أمر الطالب ${st.name}، حالة الاشتراك: ${st.feeStatus}.`;
-  window.open(`https://wa.me/${st.parentPhone.replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`, "_blank");
-}
-$("sendParentWaBtn").onclick = () => openWaForParent("report");
-$("sendParentAbsenceWaBtn").onclick = () => openWaForParent("absence");
-
-$("fillSampleCodeBtn").onclick = () => { $("codeExamInput").value = JSON.stringify({ title: "امتحان الوحدة الأولى", questions: [{ q: "عاصمة مصر القديمة؟", options: { A: "منف", B: "طيبة" }, answer: "B" }] }, null, 2); };
-$("importCodeExamBtn").onclick = () => {
-  if (isAssistantMode()) return;
+function beep(ok = true) {
   try {
-    const raw = $("codeExamInput").value.trim().replace(/^```(?:json|gson)?\s*/i, "").replace(/\s*```$/i, "");
-    const parsed = JSON.parse(raw);
-    const title = $("codeExamTitle").value.trim() || parsed.title || "امتحان GSON";
-    state.codeExams.push({ id: "ce_" + Date.now(), groupId: $("codeExamGroup").value, title, questions: parsed.questions || [] });
-    $("codeExamTitle").value = ""; $("codeExamInput").value = ""; saveState(); renderCodeExamsAdmin(); showMsg("✅ تم استرداد الامتحان");
-  } catch (e) { showMsg("خطأ في شفرة GSON", true); }
-};
-function renderCodeExamsAdmin() { $("adminCodeExamsList").innerHTML = state.codeExams.map(ex => `<div class="row-card"><strong>${ex.title}</strong><button type="button" class="btn-danger" onclick="window.deleteCodeExam('${ex.id}')">حذف</button></div>`).join(""); }
-window.deleteCodeExam = (id) => { state.codeExams = state.codeExams.filter(e => e.id !== id); saveState(); renderCodeExamsAdmin(); };
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.value = ok ? 880 : 280;
+    osc.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + (ok ? 0.12 : 0.25));
+  } catch {}
+}
 
-$("addPdfBtn").onclick = () => {
-  if (isAssistantMode()) return;
-  const title = $("pdfTitleInput").value.trim(), url = $("pdfUrlInput").value.trim(), file = $("pdfFileInput").files[0], groupId = $("pdfGroupSelect").value;
-  if (!title) return showMsg("اكتب عنوان المذكرة", true);
-  if (file) {
-    const r = new FileReader();
-    r.onload = () => { state.pdfs.push({ id: "pdf_" + Date.now(), groupId, title, fileName: file.name, dataUrl: r.result, date: todayStr() }); $("pdfTitleInput").value = ""; $("pdfFileInput").value = ""; saveState(); renderPdfsAdmin(); showMsg("✅ تم رفع PDF"); };
-    r.readAsDataURL(file); return;
+function toggleTheme() {
+  const dark = document.body.classList.toggle("dark");
+  localStorage.setItem(THEME_KEY, dark ? "1" : "0");
+  document.getElementById("themeBtn").textContent = dark ? "☀️ وضع نهاري" : "🌙 وضع ليلي";
+}
+if (localStorage.getItem(THEME_KEY) === "1") {
+  document.body.classList.add("dark");
+  document.getElementById("themeBtn").textContent = "☀️ وضع نهاري";
+}
+
+function openModal(html) {
+  document.getElementById("modalContent").innerHTML = html;
+  document.getElementById("modalBackdrop").classList.add("show");
+}
+function closeModal() {
+  stopCameraScanner();
+  document.getElementById("modalBackdrop").classList.remove("show");
+}
+document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+  if (e.target.id === "modalBackdrop") closeModal();
+});
+
+function gradeName(id) { return (GRADES.find(g => g.id === id) || {}).name || id; }
+function cleanWa(num) {
+  let s = String(num || "").replace(/\D/g, "");
+  if (s.startsWith("01") && s.length === 11) s = "2" + s;
+  return s;
+}
+function openWhatsApp(studentCode, type, customText) {
+  const st = db.students.find(x => x.code === studentCode);
+  if (!st || !st.parentWa) return showToast("لا يوجد رقم واتساب لولي الأمر");
+  const url = `https://wa.me/${cleanWa(st.parentWa)}?text=${encodeURIComponent(customText)}`;
+  st.waLogs = st.waLogs || {};
+  st.waLogs[type] = `${todayStr()} - ${timeNowStr()}`;
+  saveDB();
+  window.open(url, "_blank");
+}
+
+window.addEventListener("hashchange", () => {
+  if (location.hash === "#admin-gate" && !session) {
+    adminPortalUnlocked = true;
+    view.loginTab = "admin_secret";
+    render();
   }
-  if (url) { state.pdfs.push({ id: "pdf_" + Date.now(), groupId, title, url: toPdfViewerUrl(url), date: todayStr() }); $("pdfTitleInput").value = ""; $("pdfUrlInput").value = ""; saveState(); renderPdfsAdmin(); showMsg("✅ تم إضافة رابط PDF"); }
-};
-function renderPdfsAdmin() { $("adminPdfsList").innerHTML = state.pdfs.map(f => `<div class="row-card"><strong>📄 ${f.title}</strong><button type="button" class="btn-danger" onclick="window.deletePdf('${f.id}')">حذف</button></div>`).join(""); }
-window.deletePdf = (id) => { state.pdfs = state.pdfs.filter(f => f.id !== id); saveState(); renderPdfsAdmin(); };
-
-$("addVideoBtn").onclick = () => {
-  if (isAssistantMode()) return;
-  const title = $("videoTitleInput").value.trim(), url = $("videoUrlInput").value.trim(); if (!title || !url) return;
-  state.videos.push({ id: "v_" + Date.now(), groupId: $("videoGroupSelect").value, title, url });
-  $("videoTitleInput").value = ""; $("videoUrlInput").value = ""; saveState(); renderVideosAdmin(); showMsg("✅ تمت إضافة الفيديو");
-};
-function renderVideosAdmin() { $("adminVideosList").innerHTML = state.videos.map(v => `<div class="row-card"><strong>🎬 ${v.title}</strong><button type="button" class="btn-danger" onclick="window.deleteVideo('${v.id}')">حذف</button></div>`).join(""); }
-window.deleteVideo = (id) => { state.videos = state.videos.filter(v => v.id !== id); saveState(); renderVideosAdmin(); };
-
-$("addAssistantBtn").onclick = () => {
-  if (isAssistantMode()) return;
-  const name = $("newAstName").value.trim(), pin = $("newAstPin").value.trim();
-  if (!name || !pin) return showMsg("اكتب اسم المساعد والرقم السري", true);
-  if (pin === String(state.adminCode)) return showMsg("لا يمكن استخدام كود المدير للمساعد", true);
-  if (state.assistants.some(a => String(a.pin) === pin)) return showMsg("هذا الرقم السري مستخدم لمساعد آخر", true);
-  state.assistants.push({ id: "ast_" + Date.now(), name, pin });
-  $("newAstName").value = ""; $("newAstPin").value = "";
-  saveState(); renderAssistantsAdmin(); showMsg("✅ تم إضافة المساعد بنجاح");
-};
-function renderAssistantsAdmin() {
-  $("assistantsListContainer").innerHTML = state.assistants.length
-    ? state.assistants.map(a => `<div class="row-card"><div><strong>🧑‍💼 ${a.name}</strong> <span class="badge">الرقم السري: ${a.pin}</span></div><button type="button" class="btn-danger" onclick="window.deleteAssistant('${a.id}')">حذف</button></div>`).join("")
-    : `<div class="empty-msg">لا يوجد مساعدون مسجلون.</div>`;
+});
+if (location.hash === "#admin-gate" && !session) {
+  adminPortalUnlocked = true;
+  view.loginTab = "admin_secret";
 }
-window.deleteAssistant = (id) => { state.assistants = state.assistants.filter(a => a.id !== id); saveState(); renderAssistantsAdmin(); };
 
-function markAttendanceByCode(rawCode) {
-  const st = state.students.find(s => s.code.toLowerCase() === String(rawCode || "").trim().toLowerCase());
-  const box = $("scanResultBox"); box.classList.remove("hidden");
-  if (!st) { box.className = "status-box status-err"; box.textContent = `❌ كود غير موجود: ${rawCode}`; return; }
-  const date = todayStr();
-  state.attendance = state.attendance.filter(a => !(a.studentId === st.id && a.date === date));
-  state.attendance.push({ studentId: st.id, groupId: st.groupId || "", date, status: $("scanStatusSelect").value, timestamp: Date.now() });
-  saveState(); box.className = "status-box status-ok"; box.textContent = `✅ تم تسجيل حضور: ${st.name} (${st.code})`;
+function logout() { stopCameraScanner(); session = null; view.page = "login"; render(); }
+
+function renderBrandLogo() {
+  const box = document.getElementById("brandLogoBox");
+  if (!box) return;
+  box.innerHTML = db.platformLogo
+    ? `<img src="${db.platformLogo}" alt="شعار المنصة" style="width:100%;height:100%;object-fit:cover;border-radius:10px;">`
+    : "🧭";
 }
-$("manualCheckInBtn").onclick = () => { if ($("manualCodeInput").value.trim()) markAttendanceByCode($("manualCodeInput").value.trim()); $("manualCodeInput").value = ""; };
-$("startScanBtn").onclick = async () => {
-  if (!window.Html5Qrcode) return;
-  html5QrScanner = new Html5Qrcode("qrReader");
-  $("startScanBtn").classList.add("hidden"); $("stopScanBtn").classList.remove("hidden");
-  try { await html5QrScanner.start({ facingMode: "environment" }, { fps: 10, qrbox: 220 }, (t) => markAttendanceByCode(t)); }
-  catch (e) { showMsg("تعذر فتح الكاميرا", true); stopScanner(); }
-};
-function stopScanner() { if (html5QrScanner) html5QrScanner.stop().catch(() => {}).finally(() => { html5QrScanner = null; }); $("startScanBtn").classList.remove("hidden"); $("stopScanBtn").classList.add("hidden"); }
-$("stopScanBtn").onclick = stopScanner;
+
+function renderHeader() {
+  renderBrandLogo();
+  const act = document.getElementById("headerActions");
+  const darkLbl = document.body.classList.contains("dark") ? "☀️ وضع نهاري" : "🌙 وضع ليلي";
+  const syncBadge = can("manageFirebaseConfig")
+    ? `<span id="syncStatusBadge" class="badge badge-muted" onclick="openFirebaseConfigModal()" style="cursor:pointer;">💾 محلي فقط</span>`
+    : `<span id="syncStatusBadge" class="badge badge-muted">💾 محلي فقط</span>`;
+  if (!session) {
+    act.innerHTML = `${syncBadge}<button class="btn btn-outline-light" onclick="toggleTheme()" id="themeBtn">${darkLbl}</button>`;
+    renderSyncBadge();
+    return;
+  }
+  const roleLbl = session.role === "admin" ? "الأدمن" : (session.role === "secretary" ? "سكرتارية" : "طالب");
+  act.innerHTML = `
+    ${syncBadge}
+    <span class="badge badge-accent">${session.user.name} (${roleLbl})</span>
+    <button class="btn btn-outline-light" onclick="toggleTheme()" id="themeBtn">${darkLbl}</button>
+    <button class="btn btn-outline-light" onclick="logout()">خروج</button>
+  `;
+  renderSyncBadge();
+}
+
+function renderBottomNav() {
+  const nav = document.getElementById("studentBottomNav");
+  if (!session || session.role !== "student") { nav.classList.add("hidden"); return; }
+  nav.classList.remove("hidden");
+  const items = [
+    { page: "studentHome", icon: "🏠", label: "الرئيسية" },
+    { page: "studentContent", icon: "🗺️", label: "الدروس والخرائط" },
+    { page: "studentExams", icon: "📝", label: "الامتحانات" },
+    { page: "studentProfile", icon: "🪪", label: "حسابي والباركود" }
+  ];
+  nav.innerHTML = items.map(it => `
+    <button class="${view.page === it.page ? "active" : ""}" onclick="view.page='${it.page}'; render();">
+      <span style="font-size:18px;">${it.icon}</span>
+      <span>${it.label}</span>
+    </button>
+  `).join("");
+}
+
+async function sha256Hex(text) {
+  const data = new TextEncoder().encode(String(text || ""));
+  if (window.crypto && window.crypto.subtle) {
+    const buf = await crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  let h = 2166136261;
+  for (let i = 0; i < data.length; i++) { h ^= data[i]; h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(16).padStart(8, "0");
+}
+
+function ensureSecuritySchema() {
+  if (!db.securityMeta) {
+    db.securityMeta = { adminGateTapCount: 0, adminFailedAttempts: 0, adminLockUntil: 0, adminPassChangedAt: "" };
+  }
+}
+
+let adminPortalUnlocked = false, adminGateTaps = 0, adminGateTimer = null;
+function triggerSecretAdminGate() {
+  adminGateTaps++;
+  clearTimeout(adminGateTimer);
+  adminGateTimer = setTimeout(() => { adminGateTaps = 0; }, 2200);
+  if (adminGateTaps >= 5) {
+    adminGateTaps = 0; adminPortalUnlocked = true; view.loginTab = "admin_secret";
+    showToast("تم فتح بوابة المدير المخفية"); render();
+  }
+}
+document.addEventListener("keydown", (e) => {
+  if (e.ctrlKey && e.altKey && e.key.toLowerCase() === "m") {
+    e.preventDefault(); adminPortalUnlocked = true; view.loginTab = "admin_secret"; render();
+  }
+});
+
+function renderLogin() {
+  const tab = view.loginTab;
+  let body = "";
+  if (tab === "student") {
+    body = `
+      <div class="field"><label>كود الطالب</label><input id="l_code" placeholder="أدخل كود الطالب (مثال: ST101)"></div>
+      <div class="field"><label>كلمة السر</label><input id="l_pass" type="password" placeholder="أدخل كلمة السر"></div>
+      <button class="btn btn-block" onclick="doStudentLogin()">دخول الطالب</button>
+      <p style="font-size:11.5px; color:var(--muted); margin-top:10px; text-align:center;">للمنضمين حديثًا: اختر تبويب <b>تسجيل جديد</b> لإرسال طلبك، أو ادخل بكودك بعد تفعيل الإدارة.</p>
+    `;
+  } else if (tab === "register") {
+    body = `
+      <div class="alert-box alert-warn" style="font-size:12px;">
+        ⏳ بعد إرسال الطلب وموافقة الإدارة هيظهر لك <b>الكود الخاص بك والباركود</b>، وتدخل المنصة بالكود وكلمة السر اللي اخترتها.
+      </div>
+      <div class="field"><label>الاسم الرباعي *</label><input id="r_name" placeholder="الاسم رباعي بالكامل"></div>
+      <div class="field"><label>المرحلة الدراسية *</label>
+        <select id="r_grade">${GRADES.map(g => `<option value="${g.id}">${g.name}</option>`).join("")}</select>
+      </div>
+      <div class="field"><label>رقم واتساب ولي الأمر *</label><input id="r_wa" placeholder="010... أو 2010..."></div>
+      <div class="field"><label>رقم هاتف الطالب (اختياري)</label><input id="r_phone" placeholder="010... (اختياري)"></div>
+      <div class="field"><label>كلمة السر الخاصة بك *</label><input id="r_pass" type="password" placeholder="اختر كلمة سر لا يعرفها غيرك"></div>
+      <button class="btn btn-geo btn-block" onclick="doRegister()">إرسال طلب التسجيل</button>
+    `;
+  } else if (tab === "admin_secret") {
+    ensureSecuritySchema();
+    const lockLeft = Math.max(0, Math.ceil(((db.securityMeta.adminLockUntil || 0) - Date.now()) / 1000));
+    body = `
+      <div class="alert-box alert-warn" style="font-size:12px;">🔐 بوابة دخول المدير المخفية</div>
+      ${lockLeft > 0 ? `<div class="alert-box alert-danger">تم إيقاف الدخول مؤقتًا لمدة ${lockLeft} ثانية.</div>` : ""}
+      <div class="field"><label>كود المدير</label><input id="adm_code" placeholder="admin"></div>
+      <div class="field"><label>كلمة السر</label><input id="adm_pass" type="password" placeholder="••••••••"></div>
+      <div class="field"><label>رمز PIN (افتراضي: 2026)</label><input id="adm_pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••"></div>
+      <button class="btn btn-accent btn-block" ${lockLeft > 0 ? "disabled" : ""} onclick="doAdminSecretLogin()">دخول المدير الآمن</button>
+    `;
+  } else {
+    body = `
+      <div class="field"><label>كود السكرتارية</label><input id="a_code" placeholder="مثال: sec1"></div>
+      <div class="field"><label>كلمة السر</label><input id="a_pass" type="password" placeholder="••••"></div>
+      <button class="btn btn-accent btn-block" onclick="doStaffLogin()">دخول السكرتارية</button>
+    `;
+  }
+
+  return `
+    <div class="login-wrap">
+      <div class="card">
+        <div style="text-align:center; margin-bottom:14px;">
+          <div style="font-size:38px; cursor:pointer; user-select:none;" onclick="triggerSecretAdminGate()">🧭</div>
+          <h2 style="color:var(--primary); font-size:21px; font-weight:900;">بوابة حكاية</h2>
+          <p style="font-size:12.5px; color:var(--muted);">الدراسات في حكاية مع مستر محمد علي عثمان</p>
+        </div>
+        <div class="tabs">
+          <button class="tab ${tab === "student" ? "active" : ""}" onclick="view.loginTab='student'; render();">طالب</button>
+          <button class="tab ${tab === "register" ? "active" : ""}" onclick="view.loginTab='register'; render();">تسجيل جديد</button>
+          <button class="tab ${tab === "staff" ? "active" : ""}" onclick="view.loginTab='staff'; render();">السكرتارية</button>
+          ${(adminPortalUnlocked || location.hash === "#admin-gate") ? `<button class="tab ${tab === "admin_secret" ? "active" : ""}" onclick="view.loginTab='admin_secret'; render();">🔐 المدير</button>` : ""}
+        </div>
+        ${body}
+      </div>
+    </div>
+  `;
+}
+
+function doStudentLogin() {
+  const code = document.getElementById("l_code").value.trim().toUpperCase();
+  const pass = document.getElementById("l_pass").value.trim();
+  const st = db.students.find(s => s.code.toUpperCase() === code && s.pass === pass);
+  if (!st) return showToast("كود الطالب أو كلمة السر غير صحيحة");
+  if (!st.active) {
+    return openModal(`
+      <h3 style="color:var(--primary); margin-bottom:8px;">⏳ الحساب بانتظار التفعيل</h3>
+      <p style="font-size:14px; color:var(--muted); margin-bottom:14px;">
+        أهلاً يا <b>${st.name}</b>، كودك المبدئي <b>${st.code}</b> قيد المراجعة من الإدارة.
+      </p>
+      <button class="btn btn-block" onclick="closeModal()">حسنًا</button>
+    `);
+  }
+  session = { role: "student", user: st };
+  view.page = "studentHome";
+  render();
+}
+
+function doRegister() {
+  const name = document.getElementById("r_name").value.trim();
+  const gradeId = document.getElementById("r_grade").value;
+  const parentWa = document.getElementById("r_wa").value.trim();
+  const phone = document.getElementById("r_phone").value.trim();
+  const pass = document.getElementById("r_pass").value.trim();
+  if (!name || !parentWa || !pass) return showToast("يرجى ملء الاسم ورقم واتساب ولي الأمر وكلمة السر");
+  const code = generateStudentCode();
+  db.students.push({
+    code, pass, name, gradeId, groupId: "", phone, parentWa,
+    active: false, pendingApproval: true, requestedAt: todayStr(),
+    attendance: {}, payments: {}, scores: [], waLogs: {}
+  });
+  saveDB();
+  openModal(`
+    <div style="text-align:center;">
+      <div style="font-size:38px;">⏳</div>
+      <h3 style="color:var(--primary); margin:8px 0;">تم إرسال طلب التسجيل</h3>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">
+        تم تسجيل طلبك باسم <b>${name}</b>. كودك بعد القبول سيكون <b>${code}</b>.
+      </p>
+      <div class="id-card">
+        <div style="font-weight:900; font-size:13px;">${BARCODE_HEADER}</div>
+        <div style="font-size:13px; font-weight:700; margin:3px 0;">${name}</div>
+        <div style="font-size:11px; color:#555;">${gradeName(gradeId)} • بانتظار القبول</div>
+        <svg id="regBarcode"></svg>
+      </div>
+      <button class="btn btn-block" style="margin-top:10px;" onclick="closeModal(); view.loginTab='student'; render();">حسنًا</button>
+    </div>
+  `);
+  if (typeof JsBarcode !== "undefined") {
+    try { JsBarcode("#regBarcode", code, { format: "CODE128", height: 46, displayValue: true }); } catch {}
+  }
+}
+
+async function verifyStaffPassword(user, plainPass) {
+  const h = await sha256Hex(plainPass);
+  if (user.passHash) return user.passHash === h;
+  if (typeof user.pass === "string" && user.pass === plainPass) {
+    user.passHash = h; delete user.pass; saveDB(); return true;
+  }
+  return false;
+}
+
+async function doStaffLogin() {
+  const code = document.getElementById("a_code").value.trim();
+  const pass = document.getElementById("a_pass").value.trim();
+  const u = db.staff.find(s => s.code === code && s.role === "secretary" && s.active);
+  if (!u || !(await verifyStaffPassword(u, pass))) return showToast("بيانات السكرتارية غير صحيحة");
+  session = { role: "secretary", user: u };
+  view.page = "grades";
+  render();
+}
+
+async function doAdminSecretLogin() {
+  ensureSecuritySchema();
+  const now = Date.now();
+  if ((db.securityMeta.adminLockUntil || 0) > now) return showToast("محظور مؤقتًا");
+  const code = document.getElementById("adm_code").value.trim();
+  const pass = document.getElementById("adm_pass").value.trim();
+  const pin = document.getElementById("adm_pin").value.trim();
+  const u = db.staff.find(s => s.code === code && s.role === "admin" && s.active);
+  const expectedPinHash = db.securityMeta.adminPinHash || await sha256Hex("2026");
+  const pinHash = await sha256Hex(pin);
+  let ok = u ? await verifyStaffPassword(u, pass) : false;
+  if (!ok || pinHash !== expectedPinHash) {
+    db.securityMeta.adminFailedAttempts = (db.securityMeta.adminFailedAttempts || 0) + 1;
+    if (db.securityMeta.adminFailedAttempts >= 4) {
+      db.securityMeta.adminLockUntil = now + 5 * 60 * 1000;
+      db.securityMeta.adminFailedAttempts = 0;
+    }
+    saveDB(); render();
+    return showToast("بيانات المدير أو PIN غير صحيح");
+  }
+  db.securityMeta.adminFailedAttempts = 0;
+  db.securityMeta.adminLockUntil = 0;
+  if (!db.securityMeta.adminPinHash) db.securityMeta.adminPinHash = expectedPinHash;
+  saveDB();
+  session = { role: "admin", user: u };
+  view.page = "grades";
+  render();
+}
+
+function renderGradesPage() {
+  const isAdmin = session.role === "admin";
+  const allowedGrades = isAdmin ? GRADES : GRADES.filter(g => (session.user.grades || []).includes(g.id));
+  const pendingCount = db.students.filter(s => !s.active).length;
+
+  return `
+    <div class="page-head">
+      <div>
+        <h2>اختر السنة الدراسية</h2>
+        <div class="breadcrumb">لوحة التحكم › المراحل الدراسية</div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        ${isAdmin ? `
+          <button class="btn btn-accent btn-sm" onclick="view.page='finance'; render();">💰 إحصائيات المصاريف</button>
+          <button class="btn btn-outline btn-sm" onclick="view.page='staffManage'; render();">👥 السكرتارية</button>
+          <button class="btn btn-outline btn-sm" onclick="view.page='contentManage'; render();">🗺️ المحتوى</button>
+          <button class="btn btn-outline btn-sm" onclick="view.page='examsManage'; render();">📝 الامتحانات</button>
+          <button class="btn btn-accent btn-sm" onclick="view.page='honorManage'; render();">🏅 لوحة الشرف</button>
+          <button class="btn btn-geo btn-sm" onclick="openFirebaseConfigModal()">☁️ إعدادات Firebase</button>
+          <button class="btn btn-outline btn-sm" onclick="openChangeAdminPasswordModal()">🔑 تغيير باسورد المدير</button>
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">🖼️ صورة المنصة<input type="file" accept="image/*" style="display:none;" onchange="uploadPlatformLogo(this)"></label>
+          ${db.platformLogo ? `<button class="btn btn-outline btn-sm" onclick="clearPlatformLogo()">إزالة الصورة</button>` : ""}
+          <button class="btn btn-outline btn-sm" onclick="exportBackup()">💾 نسخ احتياطي</button>
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">📥 استعادة<input type="file" accept=".json" style="display:none;" onchange="importBackup(this)"></label>
+        ` : ""}
+      </div>
+    </div>
+    ${pendingCount > 0 ? `<div class="alert-box alert-warn">⏳ يوجد ${pendingCount} طالب بانتظار التفعيل وربطه بمجموعة.</div>` : ""}
+    <div class="grid-3">
+      ${allowedGrades.map(g => {
+        const gGroups = db.groups.filter(x => x.gradeId === g.id).length;
+        const gStudents = db.students.filter(x => x.gradeId === g.id).length;
+        return `
+          <div class="card card-click" onclick="view.gradeId='${g.id}'; view.page='groups'; render();">
+            <div style="font-size:32px; margin-bottom:8px;">${g.icon}</div>
+            <h3 style="color:var(--primary); font-size:17px; margin-bottom:6px;">${g.name}</h3>
+            <div style="font-size:12.5px; color:var(--muted);">${gGroups} مجموعة • ${gStudents} طالب</div>
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
+}
+
+function renderGroupsPage() {
+  const g = GRADES.find(x => x.id === view.gradeId);
+  const groups = db.groups.filter(x => x.gradeId === view.gradeId);
+  const pending = db.students.filter(s => s.gradeId === view.gradeId && !s.active);
+
+  return `
+    <div class="page-head">
+      <div><h2>مجموعات ${g.name}</h2><div class="breadcrumb">المراحل › ${g.name}</div></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-geo btn-sm" onclick="openAddGroupModal()">+ مجموعة جديدة</button>
+        <button class="btn btn-outline btn-sm" onclick="view.page='grades'; render();">← رجوع للسنوات</button>
+      </div>
+    </div>
+    ${pending.length > 0 ? `
+      <div class="card" style="border-color:var(--accent);">
+        <h3 style="font-size:15px; color:var(--primary); margin-bottom:10px;">⏳ طلاب بانتظار التفعيل (${pending.length})</h3>
+        ${pending.map(st => `
+          <div class="student-row">
+            <div class="student-info">
+              <h4>${st.name} <span class="badge badge-accent">${st.code}</span></h4>
+              <div class="student-meta">واتساب ولي الأمر: ${st.parentWa} ${st.phone ? `• هاتف الطالب: ${st.phone}` : ""}</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-geo btn-sm" onclick="openActivateModal('${st.code}')">قبول وإصدار الباركود</button>
+              ${session.role === "admin" ? `<button class="btn btn-danger btn-sm" onclick="deleteStudent('${st.code}')">حذف الطلب</button>` : ""}
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    ` : ""}
+    <div class="grid-2">
+      ${groups.length ? groups.map(grp => {
+        const count = db.students.filter(s => s.groupId === grp.id && s.active).length;
+        return `
+          <div class="card card-click" onclick="view.groupId='${grp.id}'; view.studentFilter='all'; view.page='groupDetail'; render();">
+            <h3 style="color:var(--primary); margin-bottom:6px;">${grp.name}</h3>
+            <p style="font-size:13px; color:var(--muted); margin-bottom:4px;">🕒 ${grp.schedule}</p>
+            <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">📍 ${grp.place || "السنتر"}</p>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="badge badge-geo">${count} طالب</span>
+              <span style="font-size:12px; color:var(--accent); font-weight:700;">دخول المجموعة ←</span>
+            </div>
+          </div>
+        `;
+      }).join("") : `<div class="card" style="text-align:center; color:var(--muted);">لا توجد مجموعات مضافة لهذه السنة بعد.</div>`}
+    </div>
+  `;
+}
+
+function renderGroupDetailPage() {
+  const grp = db.groups.find(x => x.id === view.groupId);
+  if (!grp) return renderGroupsPage();
+  const g = GRADES.find(x => x.id === grp.gradeId);
+  let students = db.students.filter(s => s.groupId === grp.id && s.active);
+  const absentCount = students.filter(s => (s.attendance || {})[view.date] === "absent").length;
+  const unpaidCount = students.filter(s => !((s.payments || {})[view.month] || {}).paid).length;
+  if (view.studentFilter === "absent") students = students.filter(s => (s.attendance || {})[view.date] === "absent");
+  if (view.studentFilter === "unpaid") students = students.filter(s => !((s.payments || {})[view.month] || {}).paid);
+
+  return `
+    <div class="page-head">
+      <div><h2>${grp.name}</h2><div class="breadcrumb">المراحل › ${g.name} › ${grp.name}</div></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" onclick="view.page='printCards'; render();">🪪 طباعة كروت المجموعة</button>
+        <button class="btn btn-outline btn-sm" onclick="view.page='groups'; render();">← رجوع للمجموعات</button>
+      </div>
+    </div>
+    <div class="journey-bar">
+      <div class="journey-step" onclick="document.getElementById('barcodeInput')?.focus()">1️⃣ تحضير بالباركود</div>
+      <div class="journey-step" onclick="markRemainingAbsent()">2️⃣ اعتماد الغياب للباقي</div>
+      <div class="journey-step" onclick="view.page='waReport'; render();">3️⃣ تقرير واتساب اليوم (${absentCount})</div>
+    </div>
+    <div class="card">
+      <div class="grid-2" style="align-items:end;">
+        <div class="field" style="margin:0;">
+          <label>مسح باركود الطالب أو إدخال الكود (${view.date})</label>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input id="barcodeInput" placeholder="امسح الباركود هنا واضغط Enter..." onkeydown="if(event.key==='Enter') handleBarcodeScan(this.value)">
+            <button type="button" class="btn btn-accent btn-sm" style="white-space:nowrap;" onclick="openCameraScanner()">📷 مسح بالكاميرا</button>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="date" style="width:auto;" value="${view.date}" onchange="view.date=this.value; render();">
+          <input type="month" style="width:auto;" value="${view.month}" onchange="view.month=this.value; render();">
+          <button class="btn btn-geo btn-sm" onclick="openAddStudentModal()">+ طالب للمجموعة</button>
+        </div>
+      </div>
+    </div>
+    <div class="chips">
+      <button class="chip ${view.studentFilter === "all" ? "active" : ""}" onclick="view.studentFilter='all'; render();">الكل</button>
+      <button class="chip ${view.studentFilter === "absent" ? "active" : ""}" onclick="view.studentFilter='absent'; render();">غائب اليوم (${absentCount})</button>
+      <button class="chip ${view.studentFilter === "unpaid" ? "active" : ""}" onclick="view.studentFilter='unpaid'; render();">غير مدفوع / متبقي (${unpaidCount})</button>
+    </div>
+    ${students.length ? students.map(st => {
+      const att = (st.attendance || {})[view.date];
+      const pay = (st.payments || {})[view.month] || { paid: false, note: "" };
+      return `
+        <div class="student-row">
+          <div class="student-info" style="cursor:pointer;" onclick="view.studentCode='${st.code}'; view.page='studentDetail'; render();">
+            <h4>${st.name} <span class="badge badge-muted">${st.code}</span></h4>
+            <div class="student-meta">
+              <span class="badge ${att === "present" ? "badge-geo" : (att === "absent" ? "badge-danger" : "badge-muted")}">${att === "present" ? "حاضر" : (att === "absent" ? "غائب" : "لم يُسجّل")}</span>
+              <span class="badge ${pay.paid ? "badge-geo" : "badge-danger"}">${pay.paid ? "الشهر مدفوع" : "الشهر غير مدفوع"}</span>
+              <span class="badge ${pay.notesPaid ? "badge-geo" : "badge-muted"}">${pay.notesPaid ? "المذكرات مدفوعة ✓" : "المذكرات غير مدفوعة"}</span>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-sm ${att === "present" ? "btn-geo" : "btn-outline"}" onclick="setAttendance('${st.code}', 'present')">حاضر</button>
+            <button class="btn btn-sm ${att === "absent" ? "btn-danger" : "btn-outline"}" onclick="setAttendance('${st.code}', 'absent')">غائب</button>
+            <button class="btn btn-sm btn-accent" onclick="openPaymentModal('${st.code}')">💳 مصاريف</button>
+            <button class="btn btn-sm btn-outline" onclick="view.studentCode='${st.code}'; view.page='studentDetail'; render();">التفاصيل</button>
+          </div>
+        </div>
+      `;
+    }).join("") : `<div class="card" style="text-align:center; color:var(--muted);">لا يوجد طلاب مطابقون للفلتر الحالي.</div>`}
+  `;
+}
+
+function handleBarcodeScan(raw) {
+  const code = String(raw || "").trim().toUpperCase();
+  if (!code) return;
+  const st = db.students.find(s => s.code.toUpperCase() === code && s.groupId === view.groupId);
+  if (!st) { beep(false); return showToast("الكود غير موجود في هذه المجموعة"); }
+  st.attendance = st.attendance || {};
+  if (st.attendance[view.date] === "present") { beep(false); return showToast(`${st.name} تم تحضيره بالفعل اليوم`); }
+  st.attendance[view.date] = "present";
+  saveDB(); beep(true); showToast(`✓ تم تحضير: ${st.name}`); render();
+  setTimeout(() => document.getElementById("barcodeInput")?.focus(), 80);
+}
+
+function setAttendance(code, status) {
+  const st = db.students.find(s => s.code === code);
+  if (!st) return;
+  st.attendance = st.attendance || {};
+  st.attendance[view.date] = status;
+  saveDB(); beep(status === "present"); render();
+}
+
+function openPaymentModal(code) {
+  const st = db.students.find(s => s.code === code);
+  if (!st) return;
+  const pay = (st.payments || {})[view.month] || { paid: false, fee: 200, notesPaid: false, notesFee: 50, note: "" };
+  openModal(`
+    <h3 style="color:var(--primary); margin-bottom:10px;">💳 مصاريف ومذكرات شهر (${view.month})</h3>
+    <div class="field"><label>حالة مصاريف الشهر</label>
+      <select id="p_paid">
+        <option value="1" ${pay.paid ? "selected" : ""}>مدفوع</option>
+        <option value="0" ${!pay.paid ? "selected" : ""}>غير مدفوع</option>
+      </select>
+    </div>
+    <div class="field"><label>قيمة الاشتراك الشهري (جنيه)</label><input id="p_fee" type="number" value="${pay.fee ?? 200}"></div>
+    <div class="field"><label>حالة دفع المذكرات</label>
+      <select id="p_notes_paid">
+        <option value="1" ${pay.notesPaid ? "selected" : ""}>مدفوعة</option>
+        <option value="0" ${!pay.notesPaid ? "selected" : ""}>غير مدفوعة</option>
+      </select>
+    </div>
+    <div class="field"><label>قيمة المذكرات (جنيه)</label><input id="p_notes_fee" type="number" value="${pay.notesFee ?? 50}"></div>
+    <div class="field"><label>متبقي / ملحوظة</label><input id="p_note" value="${pay.note || ""}"></div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-geo" onclick="savePayment('${code}')">حفظ</button>
+      <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
+    </div>
+  `);
+}
+
+function savePayment(code) {
+  const st = db.students.find(s => s.code === code);
+  st.payments = st.payments || {};
+  st.payments[view.month] = {
+    paid: document.getElementById("p_paid").value === "1",
+    fee: Number(document.getElementById("p_fee").value) || 0,
+    notesPaid: document.getElementById("p_notes_paid").value === "1",
+    notesFee: Number(document.getElementById("p_notes_fee").value) || 0,
+    note: document.getElementById("p_note").value.trim()
+  };
+  saveDB(); closeModal(); showToast("تم تحديث حالة المصاريف"); render();
+}
+
+function renderStudentDetailPage() {
+  const st = db.students.find(s => s.code === view.studentCode);
+  if (!st) return renderGroupDetailPage();
+  const attEntries = Object.entries(st.attendance || {}).sort((a,b) => b[0].localeCompare(a[0])).slice(0, 10);
+
+  return `
+    <div class="page-head">
+      <div><h2>${st.name}</h2><div class="breadcrumb">تفاصيل الطالب › ${st.code}</div></div>
+      <button class="btn btn-outline btn-sm" onclick="view.page='groupDetail'; render();">← رجوع للمجموعة</button>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="color:var(--primary); margin-bottom:10px;">📋 البيانات الأساسية</h3>
+        <p style="margin-bottom:6px;"><b>الكود:</b> ${st.code}</p>
+        <p style="margin-bottom:6px;"><b>المرحلة:</b> ${gradeName(st.gradeId)}</p>
+        <p style="margin-bottom:6px;"><b>هاتف الطالب:</b> ${st.phone || "غير مسجل"}</p>
+        <p style="margin-bottom:12px;"><b>واتساب ولي الأمر:</b> ${st.parentWa}</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-geo btn-sm" onclick="openWhatsApp('${st.code}', 'absent', 'ولي أمر الطالب ${st.name}، نحيطكم علمًا بتغيب الطالب عن حصة الدراسات اليوم (${view.date}).')">واتساب غياب</button>
+          <button class="btn btn-accent btn-sm" onclick="openWhatsApp('${st.code}', 'fees', 'ولي أمر الطالب ${st.name}، تذكير بمصاريف شهر ${view.month}.')">واتساب مصاريف</button>
+          <button class="btn btn-outline btn-sm" onclick="openPaymentModal('${st.code}')">تعديل المصاريف</button>
+          ${session.role === "admin" ? `<button class="btn btn-accent btn-sm" onclick="openCenterScoreModal('${st.code}')">📝 تسجيل درجة سنتر</button>` : ""}
+          ${session.role === "admin" ? `<button class="btn btn-danger btn-sm" onclick="deleteStudent('${st.code}')">🗑️ حذف الطالب</button>` : ""}
+        </div>
+      </div>
+      <div class="card" style="text-align:center;">
+        <h3 style="color:var(--primary); margin-bottom:8px;">🪪 باركود الطالب</h3>
+        <div class="id-card">
+          <div style="font-weight:900; font-size:14px;">${BARCODE_HEADER}</div>
+          <div style="font-size:13px; margin:4px 0;">${st.name}</div>
+          <div style="font-size:11.5px; color:#555;">${gradeName(st.gradeId)} • كود: ${st.code}</div>
+          <svg id="singleBarcode"></svg>
+        </div>
+        <button class="btn btn-outline btn-sm no-print" style="margin-top:8px;" onclick="window.print()">طباعة الكارت</button>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="color:var(--primary); margin-bottom:10px;">📅 سجل الحضور والغياب</h3>
+        ${attEntries.length ? attEntries.map(([d, s]) => `
+          <div style="display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid var(--border); font-size:13px;">
+            <span>${d}</span>
+            <span class="badge ${s === "present" ? "badge-geo" : "badge-danger"}">${s === "present" ? "حاضر" : "غائب"}</span>
+          </div>
+        `).join("") : `<p style="color:var(--muted); font-size:13px;">لا يوجد سجل حضور بعد.</p>`}
+      </div>
+      <div class="card">
+        <h3 style="color:var(--primary); margin-bottom:10px;">🏆 درجات الامتحانات</h3>
+        ${(st.scores || []).length ? st.scores.map(sc => `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid var(--border); font-size:13px;">
+            <div><b>${sc.title}</b><div style="font-size:11px; color:var(--muted);">${sc.date}</div></div>
+            <span class="badge badge-accent">${sc.score} / ${sc.total}</span>
+          </div>
+        `).join("") : `<p style="color:var(--muted); font-size:13px;">لم يؤدِّ الطالب امتحانات بعد.</p>`}
+      </div>
+    </div>
+  `;
+}
+
+function renderWaReportPage() {
+  const grp = db.groups.find(x => x.id === view.groupId);
+  const absents = db.students.filter(s => s.groupId === view.groupId && s.active && (s.attendance || {})[view.date] === "absent");
+  return `
+    <div class="page-head">
+      <div><h2>تقرير الغياب اليومي — ${grp.name}</h2><div class="breadcrumb">التاريخ: ${view.date} • عدد الغائبين: ${absents.length}</div></div>
+      <button class="btn btn-outline btn-sm" onclick="view.page='groupDetail'; render();">← رجوع للمجموعة</button>
+    </div>
+    ${absents.length ? absents.map(st => `
+      <div class="student-row">
+        <div class="student-info"><h4>${st.name} <span class="badge badge-danger">غائب</span></h4></div>
+        <button class="btn btn-geo btn-sm" onclick="openWhatsApp('${st.code}', 'absent', 'ولي أمر الطالب ${st.name}، نحيطكم علمًا بتغيب الطالب عن حصة الدراسات اليوم (${view.date}).')">إرسال واتساب</button>
+      </div>
+    `).join("") : `<div class="card" style="text-align:center; color:var(--geo); font-weight:700;">لا يوجد طلاب غائبون اليوم 🎉</div>`}
+  `;
+}
+
+function renderPrintCardsPage() {
+  const grp = db.groups.find(x => x.id === view.groupId);
+  const students = db.students.filter(s => s.groupId === view.groupId && s.active);
+  return `
+    <div class="page-head no-print">
+      <div><h2>طباعة كروت المجموعة (${students.length})</h2><div class="breadcrumb">${grp.name}</div></div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-geo btn-sm" onclick="window.print()">🖨️ طباعة A4</button>
+        <button class="btn btn-outline btn-sm" onclick="view.page='groupDetail'; render();">← رجوع</button>
+      </div>
+    </div>
+    <div class="print-grid">
+      ${students.map(st => `
+        <div class="id-card">
+          <div style="font-weight:900; font-size:13px;">${BARCODE_HEADER}</div>
+          <div style="font-size:13px; font-weight:700; margin:3px 0;">${st.name}</div>
+          <div style="font-size:11px; color:#555;">${gradeName(st.gradeId)} • كود: ${st.code}</div>
+          <svg class="batchBarcode" data-code="${st.code}"></svg>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+function renderFinancePage() {
+  if (session.role !== "admin") return renderGradesPage();
+  const activeStudents = db.students.filter(s => s.active);
+  let collected = 0, paidCount = 0, unpaidCount = 0, notesCollected = 0;
+  activeStudents.forEach(st => {
+    const p = (st.payments || {})[view.month];
+    if (p && p.paid) { collected += Number(p.fee || 0); paidCount++; } else unpaidCount++;
+    if (p && p.notesPaid) notesCollected += Number(p.notesFee || 0);
+  });
+  return `
+    <div class="page-head">
+      <div><h2>💰 إحصائيات المصاريف (${view.month})</h2></div>
+      <div style="display:flex; gap:8px;">
+        <input type="month" style="width:auto;" value="${view.month}" onchange="view.month=this.value; render();">
+        <button class="btn btn-outline btn-sm" onclick="view.page='grades'; render();">← رجوع</button>
+      </div>
+    </div>
+    <div class="grid-4">
+      <div class="stat-card"><div class="num">${collected} ج</div><div class="lbl">مصاريف الشهر المحصّلة</div></div>
+      <div class="stat-card"><div class="num">${notesCollected} ج</div><div class="lbl">مذكرات محصّلة</div></div>
+      <div class="stat-card"><div class="num">${paidCount}</div><div class="lbl">طلاب دافعون للشهر</div></div>
+      <div class="stat-card"><div class="num">${unpaidCount}</div><div class="lbl">غير مدفوع / متبقي</div></div>
+    </div>
+  `;
+}
+
+function renderStaffManagePage() {
+  if (session.role !== "admin") return renderGradesPage();
+  return `
+    <div class="page-head"><h2>👥 إدارة حسابات السكرتارية</h2><button class="btn btn-outline btn-sm" onclick="view.page='grades'; render();">← رجوع</button></div>
+    <div class="card">
+      <div class="grid-3">
+        <div class="field"><label>الاسم</label><input id="stf_name"></div>
+        <div class="field"><label>كود الدخول</label><input id="stf_code"></div>
+        <div class="field"><label>كلمة السر</label><input id="stf_pass"></div>
+      </div>
+      <button class="btn btn-geo btn-sm" onclick="addSecretary()">+ إضافة حساب سكرتارية</button>
+    </div>
+    ${db.staff.filter(s => s.role === "secretary").map(s => `
+      <div class="student-row">
+        <div><h4>${s.name} <span class="badge badge-muted">${s.code}</span></h4></div>
+        <button class="btn btn-sm ${s.active ? "btn-danger" : "btn-geo"}" onclick="toggleStaff('${s.id}')">${s.active ? "تعطيل" : "تفعيل"}</button>
+      </div>
+    `).join("")}
+  `;
+}
+async function addSecretary() {
+  const name = document.getElementById("stf_name").value.trim();
+  const code = document.getElementById("stf_code").value.trim();
+  const pass = document.getElementById("stf_pass").value.trim();
+  if (!name || !code || !pass) return showToast("أكمل بيانات السكرتير");
+  db.staff.push({ id: "sec_" + Date.now(), name, code, passHash: await sha256Hex(pass), role: "secretary", grades: GRADES.map(g => g.id), active: true });
+  saveDB(); showToast("تم إضافة حساب السكرتارية"); render();
+}
+function toggleStaff(id) {
+  const s = db.staff.find(x => x.id === id);
+  if (s) { s.active = !s.active; saveDB(); render(); }
+}
+
+function renderContentManagePage() {
+  if (session.role !== "admin") return renderGradesPage();
+  return `
+    <div class="page-head"><h2>🗺️ إدارة المحتوى والخرائط</h2><button class="btn btn-outline btn-sm" onclick="view.page='grades'; render();">← رجوع</button></div>
+    <div class="card">
+      <div class="grid-2">
+        <div class="field"><label>المرحلة</label><select id="c_grade">${GRADES.map(g => `<option value="${g.id}">${g.name}</option>`).join("")}</select></div>
+        <div class="field"><label>النوع</label><select id="c_type"><option value="pdf">PDF</option><option value="video">فيديو</option><option value="map">خريطة</option></select></div>
+      </div>
+      <div class="field"><label>العنوان</label><input id="c_title"></div>
+      <div class="field"><label>الرابط</label><input id="c_url"></div>
+      <div class="field"><label>ملحوظة</label><input id="c_note"></div>
+      <button class="btn btn-geo btn-sm" onclick="addContent()">+ إضافة محتوى</button>
+    </div>
+    ${db.contents.map(c => `
+      <div class="student-row">
+        <div><h4>${c.title} <span class="badge badge-accent">${c.type}</span></h4></div>
+        <button class="btn btn-danger btn-sm" onclick="delContent('${c.id}')">حذف</button>
+      </div>
+    `).join("")}
+  `;
+}
+function addContent() {
+  const title = document.getElementById("c_title").value.trim();
+  if (!title) return showToast("اكتب عنوان المحتوى");
+  db.contents.unshift({ id: "cnt_" + Date.now(), gradeId: document.getElementById("c_grade").value, type: document.getElementById("c_type").value, title, url: document.getElementById("c_url").value.trim(), note: document.getElementById("c_note").value.trim() });
+  saveDB(); render();
+}
+function delContent(id) { db.contents = db.contents.filter(c => c.id !== id); saveDB(); render(); }
+
+function renderExamsManagePage() {
+  if (session.role !== "admin") return renderGradesPage();
+  return `
+    <div class="page-head"><h2>📝 إدارة الامتحانات</h2><button class="btn btn-outline btn-sm" onclick="view.page='grades'; render();">← رجوع</button></div>
+    <div class="card">
+      <div class="grid-2">
+        <div class="field"><label>المرحلة</label><select id="ex_grade">${GRADES.map(g => `<option value="${g.id}">${g.name}</option>`).join("")}</select></div>
+        <div class="field"><label>اسم الامتحان</label><input id="ex_title"></div>
+      </div>
+      <div class="field"><label>الأسئلة (JSON)</label><textarea id="ex_json" style="direction:ltr; text-align:left;"></textarea></div>
+      <button class="btn btn-geo btn-sm" onclick="addExam()">+ حفظ الامتحان</button>
+    </div>
+    ${db.exams.map(e => `
+      <div class="student-row">
+        <div><h4>${e.title} <span class="badge badge-muted">${gradeName(e.gradeId)}</span></h4></div>
+        <button class="btn btn-danger btn-sm" onclick="db.exams=db.exams.filter(x=>x.id!=='${e.id}'); saveDB(); render();">حذف</button>
+      </div>
+    `).join("")}
+  `;
+}
+function addExam() {
+  const title = document.getElementById("ex_title").value.trim();
+  let questions = [];
+  try { questions = JSON.parse(document.getElementById("ex_json").value || "[]"); } catch { return showToast("JSON غير صحيح"); }
+  if (!title || !questions.length) return showToast("أدخل الاسم والأسئلة");
+  db.exams.unshift({ id: "ex_" + Date.now(), gradeId: document.getElementById("ex_grade").value, title, questions });
+  saveDB(); render();
+}
+
+function openAddGroupModal() {
+  if (!can("manageGroups")) return showToast("غير مسموح");
+  openModal(`
+    <h3 style="color:var(--primary); margin-bottom:10px;">+ إضافة مجموعة جديدة</h3>
+    <div class="field"><label>اسم المجموعة</label><input id="ng_name"></div>
+    <div class="field"><label>المواعيد</label><input id="ng_sch"></div>
+    <div class="field"><label>رابط الواتساب</label><input id="ng_wa"></div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-geo" onclick="saveNewGroup()">حفظ</button>
+      <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
+    </div>
+  `);
+}
+function saveNewGroup() {
+  const name = document.getElementById("ng_name").value.trim();
+  if (!name) return showToast("اكتب اسم المجموعة");
+  db.groups.push({ id: "grp_" + Date.now(), gradeId: view.gradeId, name, schedule: document.getElementById("ng_sch").value.trim(), place: "السنتر", waLink: document.getElementById("ng_wa").value.trim() });
+  saveDB(); closeModal(); render();
+}
+
+function openActivateModal(code) {
+  const st = db.students.find(s => s.code === code);
+  const groups = db.groups.filter(g => g.gradeId === st.gradeId);
+  if (!groups.length) return showToast("أضف مجموعة لهذه السنة أولاً");
+  openModal(`
+    <h3 style="color:var(--primary); margin-bottom:10px;">قبول وتفعيل الطالب: ${st.name}</h3>
+    <p style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">كود الطالب: <b>${st.code}</b></p>
+    <div class="field"><label>اختر المجموعة</label><select id="act_grp">${groups.map(g => `<option value="${g.id}">${g.name}</option>`).join("")}</select></div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-geo" onclick="confirmActivate('${code}')">تفعيل وإظهار الباركود</button>
+      <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
+    </div>
+  `);
+}
+
+function confirmActivate(code) {
+  const st = db.students.find(s => s.code === code);
+  st.groupId = document.getElementById("act_grp").value;
+  st.active = true;
+  st.pendingApproval = false;
+  saveDB();
+  openModal(`
+    <div style="text-align:center;">
+      <div style="font-size:36px;">✅</div>
+      <h3 style="color:var(--primary); margin:6px 0;">تم قبول وتفعيل الطالب</h3>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:8px;">
+        الكود: <b>${st.code}</b> • يدخل بكود الطالب وكلمة السر التي اختارها.
+      </p>
+      <div class="id-card">
+        <div style="font-weight:900; font-size:13px;">${BARCODE_HEADER}</div>
+        <div style="font-size:13px; font-weight:700; margin:3px 0;">${st.name}</div>
+        <div style="font-size:11px; color:#555;">${gradeName(st.gradeId)} • كود: ${st.code}</div>
+        <svg id="approvedBarcode"></svg>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:center; margin-top:10px;">
+        <button class="btn btn-geo btn-sm" onclick="window.print()">🖨️ طباعة</button>
+        <button class="btn btn-outline btn-sm" onclick="closeModal(); render();">إغلاق</button>
+      </div>
+    </div>
+  `);
+  if (typeof JsBarcode !== "undefined") {
+    try { JsBarcode("#approvedBarcode", st.code, { format: "CODE128", height: 50, displayValue: true }); } catch {}
+  }
+}
+
+function generateStudentCode() {
+  const prefix = "ST";
+  let num = 101 + (db.students ? db.students.length : 0);
+  while (db.students.some(s => s.code.toUpperCase() === `${prefix}${num}`)) num++;
+  return `${prefix}${num}`;
+}
+
+function openAddStudentModal() {
+  if (!can("addStudent")) return showToast("غير مسموح");
+  const autoCode = generateStudentCode();
+  openModal(`
+    <h3 style="color:var(--primary); margin-bottom:10px;">+ إضافة طالب للمجموعة</h3>
+    <div class="field"><label>الاسم الرباعي *</label><input id="ns_name"></div>
+    <div class="field">
+      <label>كود الطالب *</label>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <input id="ns_code" value="${autoCode}" oninput="previewNewStudentBarcode(this.value)">
+        <button type="button" class="btn btn-outline btn-sm" onclick="const el=document.getElementById('ns_code'); el.value=generateStudentCode(); previewNewStudentBarcode(el.value);">توليد</button>
+      </div>
+      <div style="text-align:center; margin-top:6px; background:#fff; border:1px solid var(--border); border-radius:10px; padding:6px;">
+        <svg id="nsBarcodePreview" style="max-width:100%; height:44px;"></svg>
+      </div>
+    </div>
+    <div class="field"><label>واتساب ولي الأمر *</label><input id="ns_wa" placeholder="2010..."></div>
+    <div class="field"><label>هاتف الطالب (اختياري)</label><input id="ns_phone" placeholder="010... (اختياري)"></div>
+    <div class="field"><label>كلمة السر *</label><input id="ns_pass" value="1234"></div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-geo" onclick="saveNewStudent()">إضافة</button>
+      <button class="btn btn-outline" onclick="closeModal()">إلغاء</button>
+    </div>
+  `);
+  previewNewStudentBarcode(autoCode);
+}
+function previewNewStudentBarcode(code) {
+  const svg = document.getElementById("nsBarcodePreview");
+  if (!svg || typeof JsBarcode === "undefined") return;
+  try { JsBarcode(svg, String(code || "ST000").trim().toUpperCase(), { format: "CODE128", height: 38, displayValue: true }); } catch {}
+}
+function saveNewStudent() {
+  const grp = db.groups.find(g => g.id === view.groupId);
+  const name = document.getElementById("ns_name").value.trim();
+  const code = document.getElementById("ns_code").value.trim().toUpperCase();
+  const pass = document.getElementById("ns_pass").value.trim();
+  const parentWa = document.getElementById("ns_wa").value.trim();
+  const phone = document.getElementById("ns_phone").value.trim();
+  if (!name || !code || !pass || !parentWa) return showToast("أكمل الحقول المطلوبة");
+  if (db.students.some(s => s.code.toUpperCase() === code)) return showToast("الكود مستخدم بالفعل");
+  db.students.push({ code, pass, name, gradeId: grp.gradeId, groupId: grp.id, phone, parentWa, active: true, attendance: {}, payments: {}, scores: [], waLogs: {} });
+  saveDB(); closeModal(); render();
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `dirasat-hekaya-backup-${todayStr()}.json`;
+  a.click();
+}
+function importBackup(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => { try { db = JSON.parse(r.result); saveDB(); render(); } catch { showToast("ملف غير صالح"); } };
+  r.readAsText(file);
+}
+
+function renderStudentHome() {
+  const st = db.students.find(s => s.code === session.user.code);
+  const grp = db.groups.find(g => g.id === st.groupId);
+  const pay = (st.payments || {})[currentMonthStr()] || { paid: false, note: "" };
+  const honor = db.honorRoll.filter(h => h.approved && h.gradeId === st.gradeId);
+  return `
+    <div class="card" style="background:linear-gradient(135deg,#0f2c3f,#194563); color:#fff; border-color:var(--accent);">
+      <h2 style="font-size:20px; margin-bottom:4px;">أهلاً يا ${st.name} 👋</h2>
+      <p style="font-size:13px; color:#f4dfae;">${gradeName(st.gradeId)} • ${grp ? grp.name : "بدون مجموعة"}</p>
+      ${grp && grp.waLink ? `<a href="${grp.waLink}" target="_blank" class="btn btn-accent btn-sm" style="margin-top:12px;">💬 انضم لجروب الواتساب</a>` : ""}
+    </div>
+    <div class="grid-2">
+      <div class="stat-card">
+        <div class="lbl">مصاريف الشهر (${currentMonthStr()})</div>
+        <div class="num" style="color:${pay.paid ? "var(--geo)" : "var(--danger)"};">${pay.paid ? "مدفوع ✓" : "غير مدفوع"}</div>
+      </div>
+      <div class="stat-card">
+        <div class="lbl">الامتحانات المحلولة</div>
+        <div class="num">${(st.scores || []).length}</div>
+      </div>
+    </div>
+    ${honor.length ? `
+      <div class="card" style="margin-top:14px; border-color:var(--accent);">
+        <h3 style="color:var(--primary); margin-bottom:8px;">🏅 لوحة الشرف</h3>
+        ${honor.map(h => `<div style="font-size:13.5px; padding:4px 0;">🥇 <b>${h.name}</b> — ${h.title}</div>`).join("")}
+      </div>
+    ` : ""}
+  `;
+}
+
+function renderStudentContent() {
+  const items = db.contents.filter(c => c.gradeId === session.user.gradeId);
+  return `
+    <div class="page-head"><h2>🗺️ الدروس والخرائط والملخصات</h2></div>
+    ${items.length ? items.map(c => `
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <h3 style="color:var(--primary); font-size:16px;">${c.title}</h3>
+          <span class="badge badge-accent">${c.type}</span>
+        </div>
+        ${c.note ? `<p style="font-size:13px; color:var(--muted); margin-bottom:8px;">${c.note}</p>` : ""}
+        ${c.url ? `<a href="${c.url}" target="_blank" class="btn btn-sm">فتح الرابط</a>` : ""}
+      </div>
+    `).join("") : `<div class="card" style="text-align:center; color:var(--muted);">لا يوجد محتوى مضاف لمرحلتك حاليًا.</div>`}
+  `;
+}
+
+function renderStudentExams() {
+  const exams = db.exams.filter(e => e.gradeId === session.user.gradeId);
+  return `
+    <div class="page-head"><h2>📝 الامتحانات الأونلاين</h2></div>
+    ${exams.length ? exams.map(e => `
+      <div class="card">
+        <h3 style="color:var(--primary); margin-bottom:6px;">${e.title}</h3>
+        <button class="btn btn-geo btn-sm" onclick="view.activeExamId='${e.id}'; view.examAnswers={}; view.page='takeExam'; render();">ابدأ الامتحان</button>
+      </div>
+    `).join("") : `<div class="card" style="text-align:center; color:var(--muted);">لا توجد امتحانات متاحة حاليًا.</div>`}
+  `;
+}
+
+function renderTakeExam() {
+  const ex = db.exams.find(e => e.id === view.activeExamId);
+  if (!ex) return renderStudentExams();
+  return `
+    <div class="page-head"><h2>${ex.title}</h2><button class="btn btn-outline btn-sm" onclick="view.page='studentExams'; render();">رجوع</button></div>
+    ${ex.questions.map((q, i) => `
+      <div class="card">
+        <p style="font-weight:700; margin-bottom:10px;">${i+1}. ${q.q}</p>
+        ${(q.options || []).map((opt, oi) => `
+          <label style="display:flex; align-items:center; gap:8px; padding:7px; cursor:pointer; font-size:14px;">
+            <input type="radio" name="q_${i}" ${view.examAnswers[i] === oi ? "checked" : ""} onchange="view.examAnswers[${i}]=${oi}"> ${opt}
+          </label>
+        `).join("")}
+      </div>
+    `).join("")}
+    <button class="btn btn-geo btn-block" onclick="submitStudentExam('${ex.id}')">تسليم الامتحان</button>
+  `;
+}
+
+function submitStudentExam(examId) {
+  const ex = db.exams.find(e => e.id === examId);
+  let score = 0;
+  ex.questions.forEach((q, i) => { if (view.examAnswers[i] === q.answer) score++; });
+  const st = db.students.find(s => s.code === session.user.code);
+  st.scores = st.scores || [];
+  st.scores.unshift({ examId, title: ex.title, score, total: ex.questions.length, date: todayStr() });
+  saveDB();
+  openModal(`
+    <div style="text-align:center;">
+      <div style="font-size:40px;">🎉</div>
+      <h3 style="color:var(--primary); margin:8px 0;">درجتك: ${score} / ${ex.questions.length}</h3>
+      <button class="btn btn-block" onclick="closeModal(); view.page='studentExams'; render();">حسنًا</button>
+    </div>
+  `);
+}
+
+function renderStudentProfile() {
+  const st = db.students.find(s => s.code === session.user.code);
+  return `
+    <div class="page-head"><h2>🪪 حسابي وباركود الحضور</h2></div>
+    <div class="id-card">
+      <div style="font-weight:900; font-size:14px;">${BARCODE_HEADER}</div>
+      <div style="font-size:15px; font-weight:800; margin:6px 0;">${st.name}</div>
+      <div style="font-size:12px; color:#555;">${gradeName(st.gradeId)} • كود: ${st.code}</div>
+      <svg id="studentBarcode"></svg>
+    </div>
+    <div style="text-align:center; margin-top:12px;" class="no-print">
+      <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ طباعة / حفظ الكارت</button>
+    </div>
+  `;
+}
+
+function renderBarcodes() {
+  if (typeof JsBarcode === "undefined") return;
+  const single = document.getElementById("singleBarcode");
+  if (single && view.studentCode) JsBarcode(single, view.studentCode, { format: "CODE128", height: 55, displayValue: true });
+  const stu = document.getElementById("studentBarcode");
+  if (stu && session) JsBarcode(stu, session.user.code, { format: "CODE128", height: 60, displayValue: true });
+  document.querySelectorAll(".batchBarcode").forEach(el => {
+    JsBarcode(el, el.getAttribute("data-code"), { format: "CODE128", height: 48, displayValue: true });
+  });
+}
+
+function deleteStudent(code) {
+  if (session.role !== "admin") return showToast("الحذف متاح لمستر محمد فقط");
+  const st = db.students.find(s => s.code === code);
+  if (!st || !confirm(`هل أنت متأكد من حذف الطالب (${st.name}) نهائيًا؟`)) return;
+  db.students = db.students.filter(s => s.code !== code);
+  saveDB();
+  if (view.page === "studentDetail") view.page = "groupDetail";
+  render();
+}
+
+function uploadPlatformLogo(input) {
+  const file = input.files[0];
+  if (!file || file.size > 1500000) return showToast("اختر صورة أصغر من 1.5 ميجابايت");
+  const reader = new FileReader();
+  reader.onload = () => { db.platformLogo = reader.result; saveDB(); render(); };
+  reader.readAsDataURL(file);
+}
+function clearPlatformLogo() { db.platformLogo = ""; saveDB(); render(); }
+
+let zxingReader = null, camStream = null, camDeviceId = null, lastScannedCode = "", lastScannedAt = 0;
+function stopCameraScanner() {
+  try { if (zxingReader) zxingReader.reset(); } catch {}
+  try { if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; } } catch {}
+}
+async function openCameraScanner() {
+  if (!window.ZXing || !navigator.mediaDevices?.getUserMedia) return showToast("الكاميرا غير متاحة");
+  openModal(`
+    <h3 style="color:var(--primary); margin-bottom:6px;">📷 مسح باركود الحضور بالكاميرا</h3>
+    <video id="camVideo" playsinline autoplay muted style="width:100%; max-height:290px; object-fit:cover; border-radius:12px;"></video>
+    <div id="camStatus" class="alert-box alert-geo" style="margin-top:10px;">جاري تشغيل الكاميرا...</div>
+    <button type="button" class="btn btn-danger btn-sm" onclick="closeModal()">إغلاق</button>
+  `);
+  await startCameraScanner();
+}
+async function startCameraScanner(preferredDeviceId = null) {
+  stopCameraScanner();
+  const statusEl = document.getElementById("camStatus");
+  const videoEl = document.getElementById("camVideo");
+  if (!videoEl) return;
+  try {
+    zxingReader = new ZXing.BrowserMultiFormatReader(null, 350);
+    const devices = await zxingReader.listVideoInputDevices();
+    let chosenId = preferredDeviceId || camDeviceId || devices?.[devices.length - 1]?.deviceId;
+    camDeviceId = chosenId || null;
+    await zxingReader.decodeFromVideoDevice(chosenId, videoEl, (result) => {
+      if (!result || !document.getElementById("camVideo")) return;
+      const text = String(result.getText() || "").trim().toUpperCase();
+      const now = Date.now();
+      if (!text || (text === lastScannedCode && now - lastScannedAt < 2200)) return;
+      lastScannedCode = text; lastScannedAt = now;
+      const st = db.students.find(s => s.code.toUpperCase() === text && s.groupId === view.groupId);
+      if (!st) { beep(false); if (statusEl) statusEl.textContent = `الكود (${text}) غير موجود`; return; }
+      st.attendance = st.attendance || {};
+      if (st.attendance[view.date] === "present") { beep(false); if (statusEl) statusEl.textContent = `⚠️ ${st.name} محضّر بالفعل`; return; }
+      st.attendance[view.date] = "present";
+      saveDB(); beep(true); showToast(`✓ تم تحضير: ${st.name}`);
+      if (statusEl) statusEl.textContent = `✓ تم تحضير: ${st.name}`;
+    });
+  } catch { if (statusEl) statusEl.textContent = "تعذر فتح الكاميرا"; }
+}
+
+function openChangeAdminPasswordModal() {
+  if (session.role !== "admin") return;
+  openModal(`
+    <h3 style="color:var(--primary); margin-bottom:8px;">🔑 تغيير باسورد المدير</h3>
+    <div class="field"><label>الحالية</label><input id="cp_old" type="password"></div>
+    <div class="field"><label>الجديدة</label><input id="cp_new" type="password"></div>
+    <div class="field"><label>تأكيد الجديدة</label><input id="cp_confirm" type="password"></div>
+    <button class="btn btn-geo" onclick="saveNewAdminPassword()">حفظ</button>
+  `);
+}
+async function saveNewAdminPassword() {
+  const oldPw = document.getElementById("cp_old").value.trim();
+  const newPw = document.getElementById("cp_new").value.trim();
+  const confPw = document.getElementById("cp_confirm").value.trim();
+  if (newPw.length < 6 || newPw !== confPw) return showToast("تحقق من كلمة السر الجديدة");
+  const adminUser = db.staff.find(s => s.role === "admin");
+  if (!(await verifyStaffPassword(adminUser, oldPw))) return showToast("كلمة السر الحالية غير صحيحة");
+  adminUser.passHash = await sha256Hex(newPw);
+  saveDB(); closeModal(); showToast("تم التحديث");
+}
+
+function markRemainingAbsent() {
+  const students = db.students.filter(s => s.groupId === view.groupId && s.active);
+  students.forEach(st => { st.attendance = st.attendance || {}; if (!st.attendance[view.date]) st.attendance[view.date] = "absent"; });
+  saveDB(); view.studentFilter = "absent"; render();
+}
+
+function showUpdateBanner() { document.getElementById("updateBanner")?.classList.remove("hidden"); }
+function dismissUpdateBanner() { document.getElementById("updateBanner")?.classList.add("hidden"); }
+
+function openCenterScoreModal(code) {
+  const st = db.students.find(s => s.code === code);
+  if (!st) return;
+  openModal(`
+    <h3 style="color:var(--primary); margin-bottom:8px;">📝 تسجيل درجة سنتر</h3>
+    <div class="field"><label>اسم الامتحان</label><input id="cs_title"></div>
+    <div class="grid-2">
+      <div class="field"><label>الدرجة</label><input id="cs_score" type="number" step="0.5"></div>
+      <div class="field"><label>الكلية</label><input id="cs_total" type="number" step="0.5" value="20"></div>
+    </div>
+    <button class="btn btn-geo" onclick="saveCenterScore('${code}')">حفظ</button>
+  `);
+}
+function saveCenterScore(code) {
+  const st = db.students.find(s => s.code === code);
+  const title = document.getElementById("cs_title").value.trim();
+  const score = Number(document.getElementById("cs_score").value);
+  const total = Number(document.getElementById("cs_total").value);
+  if (!title || !total) return showToast("أكمل البيانات");
+  st.scores = st.scores || [];
+  st.scores.unshift({ examId: "center_" + Date.now(), title: `${title} (سنتر)`, score, total, date: todayStr() });
+  saveDB(); closeModal(); render();
+}
+
+function renderHonorManagePage() {
+  if (session.role !== "admin") return renderGradesPage();
+  return `
+    <div class="page-head"><h2>🏅 إدارة لوحة الشرف</h2><button class="btn btn-outline btn-sm" onclick="view.page='grades'; render();">← رجوع</button></div>
+    ${db.honorRoll.map(h => `
+      <div class="student-row">
+        <div><h4>${h.name} — ${h.title}</h4></div>
+        <button class="btn btn-danger btn-sm" onclick="db.honorRoll=db.honorRoll.filter(x=>x.id!=='${h.id}'); saveDB(); render();">حذف</button>
+      </div>
+    `).join("")}
+  `;
+}
+
+function render() {
+  renderHeader();
+  renderBottomNav();
+  const app = document.getElementById("app");
+  if (!session || view.page === "login") app.innerHTML = renderLogin();
+  else if (view.page === "grades") app.innerHTML = renderGradesPage();
+  else if (view.page === "groups") app.innerHTML = renderGroupsPage();
+  else if (view.page === "groupDetail") app.innerHTML = renderGroupDetailPage();
+  else if (view.page === "studentDetail") app.innerHTML = renderStudentDetailPage();
+  else if (view.page === "waReport") app.innerHTML = renderWaReportPage();
+  else if (view.page === "printCards") app.innerHTML = renderPrintCardsPage();
+  else if (view.page === "finance") app.innerHTML = renderFinancePage();
+  else if (view.page === "staffManage") app.innerHTML = renderStaffManagePage();
+  else if (view.page === "contentManage") app.innerHTML = renderContentManagePage();
+  else if (view.page === "examsManage") app.innerHTML = renderExamsManagePage();
+  else if (view.page === "honorManage") app.innerHTML = renderHonorManagePage();
+  else if (view.page === "studentHome") app.innerHTML = renderStudentHome();
+  else if (view.page === "studentContent") app.innerHTML = renderStudentContent();
+  else if (view.page === "studentExams") app.innerHTML = renderStudentExams();
+  else if (view.page === "takeExam") app.innerHTML = renderTakeExam();
+  else if (view.page === "studentProfile") app.innerHTML = renderStudentProfile();
+  renderBarcodes();
+}
+
+ensureSecuritySchema();
+render();
+initFirebaseSync();
 </script>
 </body>
 </html>
